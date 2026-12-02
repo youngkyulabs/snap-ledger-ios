@@ -12,12 +12,12 @@ struct AutomationGuideView: View {
     }
 
     private static let steps: [Step] = [
-        Step(title: "알림 자동화 만들기", detail: "자동화 → '알림' → 카드 앱 선택"),
+        Step(title: "알림 자동화 만들기", detail: "'자동화' → '알림' → 카드 앱 선택"),
         Step(
             title: "찰칵가계부 동작 넣기",
-            detail: "'\(String(localized: AddExpenseFromTextIntent.title))' 추가\n텍스트 칸은 알림의 '본문'으로"
+            detail: "'\(String(localized: AddExpenseFromTextIntent.title))'를 고르고\n텍스트 칸은 알림의 '본문'으로"
         ),
-        Step(title: "조용히 실행하기", detail: "'자동화'는 켜고 '알리기'·'실행 시 보기'는 끄면\n알림마다 조용히 실행돼요"),
+        Step(title: "조용히 실행하기", detail: "'자동화'는 켜고 '알리기'·'실행 시 보기'는 끄면\n결과 창 없이 실행돼요"),
     ]
 
     var body: some View {

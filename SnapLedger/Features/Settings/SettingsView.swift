@@ -146,7 +146,7 @@ struct SettingsView: View {
         } header: {
             Text("자동 추가")
         } footer: {
-            Text("단축어 자동화로 카드 앱 알림을 검토 목록에 자동으로 넣어요.")
+            Text("단축어 자동화로 카드 앱 알림을 검토 목록에 넣어요.")
         }
     }
 
