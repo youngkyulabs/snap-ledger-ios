@@ -1,0 +1,30 @@
+Cardholder greeting + empty-date fill + line-beside-date merchant (fix/notification-holder-name-and-date), 2026-12-02.
+Replay P0 of the committed raw records, main vs branch post-processing; no model calls, prompt unchanged.
+
+holdout3 (2026-11-24 records)  main pass 33/96 recall 40% precision 35% date 49/59 -> branch pass 40/96 recall 45% precision 39% date 63/66
+holdout3 (2026-10-13 records)  main pass 29/96 recall 40% precision 33% date 39/59 -> branch pass 38/96 recall 46% precision 38% date 48/68
+tuning   (2026-10-11 records)  main pass 37/72 recall 54% precision 50% date 105/116 -> branch pass 37/72 recall 54% precision 50% date 113/116
+
+Merchant changes (all others are date-only fills, every one in October as the corpora are):
+  b1-12 toss / 롯데 오*림 -> CGV 용산아이파크몰, b3-02 윤*아님 -> 명동교자 본점,
+  b1-10 배터리 -> 서브웨이 판교점, b1-08 NETFLIX.COM -> APPLE.COM/BILL (all correct).
+
+Model runs on this Mac (AFM 3 Core Advanced, text input, made-up names except the reported case):
+  Hyundai "<name> 님, 현대 Z work 승인 / <amount>원 일시불, M/D HH:mm / <pay> / 누적..." on main: merchant was the
+  name or "현대 Z work" in 28/28 runs; dates printed as "11.24" on the amount line or "11/15"/"11/08" on the line below
+  it came back empty (saved as today) 13/13 on those inputs (cause not isolated: the same date in another layout came back).
+  Branch: 30/30 runs correct merchant, amount and date over six such layouts, then 15/15 after the percentage fix.
+  Not fixed: a greeting line without "님" ("현대 Z work 승인" alone) still answers "현대 Z work" (3/3).
+A first branch version read "연 4.5%" and "(3.2%)" as dates (b2-06, b2-08); a bare M.D must now end at a space,
+bracket or comma. Every remaining date fill in the three sets lands in October, as the corpora do.
+
+Overfitting review (subagent, post-processing only, 51 hand-written inputs / 56 transactions across issuers, pay apps,
+transfers, receipts, order and list screens; model answers supplied per case): main 21/56, first branch 21/56 (wins
+offset by new errors), final branch 35/56. Fixes taken from it: the greeting rule needs 승인/일시불/할부 in the text
+(a transfer screen's "받는 분 <name> 님" was cleared); the neighbour line beside a bare date is used only on a card
+approval's amount line (a card-app list took the next entry, a receipt took "카드번호 ..."); a bare M/D or M.D counts
+only before a time or weekday or as an M/D ending its line (★4.9, 1.5 kg, 2-3 인분, 역삼동 12-3, 할부 2/3 회차 became
+dates), lines below the amount only with one transaction, nil when the amount's lines disagree.
+Still open from the review: SMS without 님 (신한카드(1234)승인 홍*동 ...) is not covered; a lone "1/3" page indicator,
+a delivery date "12/04(금) 도착" and a due date "결제일 12/25" can still be read as the payment date.
+Replay numbers above are unchanged by these fixes; model reruns of six layouts after them: 18/18 correct.
