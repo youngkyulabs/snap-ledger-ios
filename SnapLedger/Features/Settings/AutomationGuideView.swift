@@ -4,6 +4,7 @@ import SwiftUI
 @available(iOS 27.0, *)
 struct AutomationGuideView: View {
     @Environment(\.openURL) private var openURL
+    @ScaledMetric(relativeTo: .title2) private var iconTile: CGFloat = 48
 
     private struct Step {
         let title: String
@@ -16,7 +17,7 @@ struct AutomationGuideView: View {
             title: "찰칵가계부 동작 넣기",
             detail: "'\(String(localized: AddExpenseFromTextIntent.title))' 추가\n텍스트 칸은 알림의 '본문'으로"
         ),
-        Step(title: "조용히 실행하기", detail: "'알리기'와 '실행 시 보기'를 끄면\n묻지 않고 결과 창도 뜨지 않아요"),
+        Step(title: "조용히 실행하기", detail: "'자동화'는 켜고 '알리기'·'실행 시 보기'는 끄면\n알림마다 조용히 실행돼요"),
     ]
 
     var body: some View {
@@ -26,12 +27,13 @@ struct AutomationGuideView: View {
                     Image(systemName: "square.2.layers.3d.fill")
                         .font(.title2)
                         .foregroundStyle(.white)
-                        .frame(width: 48, height: 48)
+                        .frame(width: iconTile, height: iconTile)
                         .background(Color.accentColor.gradient, in: .rect(cornerRadius: 12))
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("단축어 앱에서 설정해요")
                             .font(.headline)
-                        Text("아래 세 단계는 단축어 앱에서 진행해요")
+                        Text("아래 세 단계를 따라 자동화를 만들어요")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -66,13 +68,13 @@ struct AutomationGuideView: View {
 
             Section {
                 Label(
-                    "'필터 추가'에서 제목에 '승인' 같은 단어를 넣으면 광고 알림을 거를 수 있어요",
+                    "알림 제목에 늘 '승인'이 있다면 '필터 추가'로 광고 알림을 거를 수 있어요",
                     systemImage: "line.3.horizontal.decrease.circle"
                 )
+                .font(.subheadline)
             } header: {
                 Text("팁")
             }
-            .font(.subheadline)
         }
         .navigationTitle("카드 알림으로 자동 추가")
         .navigationBarTitleDisplayMode(.inline)
