@@ -11,12 +11,12 @@ struct AutomationGuideView: View {
     }
 
     private static let steps: [Step] = [
-        Step(title: "알림 자동화 만들기", detail: "새 자동화 → '알림' → 카드 앱 선택"),
+        Step(title: "알림 자동화 만들기", detail: "자동화 → '알림' → 카드 앱 선택"),
         Step(
             title: "찰칵가계부 동작 넣기",
-            detail: "'\(String(localized: AddExpenseFromTextIntent.title))' 추가\n텍스트 칸은 '단축어 입력'으로"
+            detail: "'\(String(localized: AddExpenseFromTextIntent.title))' 추가\n텍스트 칸은 알림의 '본문'으로"
         ),
-        Step(title: "바로 실행하기", detail: "'실행 시 보기'를 끄면 결과 창이 뜨지 않아요"),
+        Step(title: "조용히 실행하기", detail: "'알리기'와 '실행 시 보기'를 끄면\n묻지 않고 결과 창도 뜨지 않아요"),
     ]
 
     var body: some View {
@@ -40,10 +40,12 @@ struct AutomationGuideView: View {
             }
 
             Section {
-                Label("결제 문자는 '메시지' 자동화로도 돼요", systemImage: "message")
-                Label("알림·문자를 둘 다 걸면 두 번 들어와요", systemImage: "square.on.square")
+                Label(
+                    "'필터 추가'에서 제목에 '승인' 같은 단어를 넣으면 광고 알림을 거를 수 있어요",
+                    systemImage: "line.3.horizontal.decrease.circle"
+                )
             } header: {
-                Text("참고")
+                Text("팁")
             }
             .font(.subheadline)
 
