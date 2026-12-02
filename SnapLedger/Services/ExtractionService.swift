@@ -307,8 +307,14 @@ struct FoundationModelsExtractionService: ExtractionService {
         let yearUnstated = ocrText.map { !hasExplicitYear($0) } ?? false
         let cleaned = extraction.transactions.compactMap { trans -> PaymentTransaction? in
             if looksLikeExampleLeak(trans) { return nil }
-            let listed = droppingNonSpendingItems(droppingExampleItems(trans))
+            var named = trans
+            if isCardholderGreeting(named.merchant, sourceText: ocrText) { named.merchant = "" }
+            let listed = droppingNonSpendingItems(droppingExampleItems(named))
             var t = foldingRestatedItem(listed, sourceText: ocrText)
+            if !dropDates, t.date.trimmingCharacters(in: .whitespaces).isEmpty, let ocrText {
+                let year = calendar.component(.year, from: today)
+                t.date = sourceDate(amount: t.amount, sourceText: ocrText, year: year) ?? ""
+            }
             if dropDates {
                 t.date = ""
             } else if yearUnstated {

@@ -174,6 +174,25 @@ struct CandidateHeuristicsTests {
         #expect(CandidateHeuristics.anchoredMerchant(amount: 15000, lines: lines) == "카카오T 택시")
     }
 
+    @Test func anchoredMerchantTakesTheLineBelowABareDate() {
+        let lotte = ["롯데 오*림님 52,000원 일시불", "10/01 21:05", "CGV 용산아이파크몰"]
+        #expect(CandidateHeuristics.anchoredMerchant(amount: 52000, lines: lotte) == "CGV 용산아이파크몰")
+        let hyundai = ["김민준 님, 현대 Z work 승인", "8,640원 일시불, 12/2 20:27", "네이버페이", "누적867,767원"]
+        #expect(CandidateHeuristics.anchoredMerchant(amount: 8640, lines: hyundai) == "네이버페이")
+    }
+
+    @Test func anchoredMerchantPrefersTheLineBetweenAmountAndDate() {
+        let lines = ["강*민님 7,800원 일시불 승인", "서브웨이 판교점", "10.08 (목) 12:35 • 누적 845,000원", "1분 전"]
+        #expect(CandidateHeuristics.anchoredMerchant(amount: 7800, lines: lines) == "서브웨이 판교점")
+    }
+
+    @Test func anchoredMerchantSkipsClocksBelowABareDate() {
+        for below in ["오전 11:52", "1분 전", "지금"] {
+            let lines = ["27,500원 일시불", "10/10 18:22", below]
+            #expect(CandidateHeuristics.anchoredMerchant(amount: 27500, lines: lines) == nil, "\(below)")
+        }
+    }
+
     @Test func merchantsPutNamesAfterTimesFirstAndSkipClocks() {
         let ocr = "9:41\n10월 10일 금요일\n카카오톡\n엄마\n삼성카드 승인 김O규\n27,500원 일시불\n10/10 18:22 아웃백 강남점\n오전 11:52"
         let candidates = CandidateHeuristics.merchants(from: ocr)

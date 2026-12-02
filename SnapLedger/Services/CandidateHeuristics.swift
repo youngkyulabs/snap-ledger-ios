@@ -150,9 +150,37 @@ enum CandidateHeuristics {
     }
 
     /// The merchant written next to a transaction's own amount: on the amount line, or after a date or time on
-    /// that line or the two lines below it.
+    /// that line or the two lines below it. A date or time that names nothing takes the line between it and the
+    /// amount, or else the line below it.
     static func anchoredMerchant(amount: Int, lines: [String]) -> String? {
-        guard amount > 0 else { return nil }
+        for index in amountLineIndices(amount: amount, lines: lines) {
+            if let name = easyPayName(lines[index]) { return name }
+            for next in index..<min(index + 3, lines.count) where containsMatch(dateOrTimeInLine, in: lines[next]) {
+                if let name = trailingName(lines[next]) { return name }
+                let neighbors = (next > index + 1 ? [next - 1] : []) + (next + 1 < lines.count ? [next + 1] : [])
+                if let name = neighbors.lazy.compactMap({ standaloneName(lines[$0]) }).first { return name }
+            }
+        }
+        return nil
+    }
+
+    /// Relative times a notification shows beside its title, such as "1분 전" or "지금".
+    private static let relativeTime: NSRegularExpression? = try? NSRegularExpression(
+        pattern: #"^(?:\d+\s*(?:초|분|시간|일)\s*전|지금|방금)$"#
+    )
+
+    /// A line that holds only a merchant name.
+    private static func standaloneName(_ line: String) -> String? {
+        let name = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name.count >= 2, isMerchantLike(name), !containsMatch(dateOrTimeInLine, in: name),
+              !containsMatch(relativeTime, in: name)
+        else { return nil }
+        return name
+    }
+
+    /// Indices of the lines that show the amount, written as "8,640" or "8640원".
+    static func amountLineIndices(amount: Int, lines: [String]) -> [Int] {
+        guard amount > 0 else { return [] }
         let digits = String(amount)
         var grouped = ""
         for (offset, digit) in digits.enumerated() {
@@ -160,13 +188,7 @@ enum CandidateHeuristics {
             grouped.append(digit)
         }
         let amountPattern = try? NSRegularExpression(pattern: "(?<![\\d,])(?:\(grouped)(?!,?\\d)|\(digits)(?=\\s*원))")
-        for (index, line) in lines.enumerated() where containsMatch(amountPattern, in: line) {
-            if let name = easyPayName(line) { return name }
-            for next in lines[index..<min(index + 3, lines.count)] where containsMatch(dateOrTimeInLine, in: next) {
-                if let name = trailingName(next) { return name }
-            }
-        }
-        return nil
+        return lines.indices.filter { containsMatch(amountPattern, in: lines[$0]) }
     }
 
     /// Cuts a name before a running total or an amount and trims it; nil when nothing merchant-like is left.
