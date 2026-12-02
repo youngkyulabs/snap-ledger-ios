@@ -153,6 +153,7 @@ SnapLedger/                          # Main app target (synchronized root group)
                                      # ReconciliationEditors (account/item/card editor rows), ReconciliationVerdict+Color (status/discrepancy colors)
     Settings/                        # SettingsView (storage folder row = folder name → storage folder view / reminder / FM status),
                                      # AdvancedSettingsView (categories / extraction guide), CategoryEditorView (preset add/delete/reorder),
+                                     # AutomationGuideView (iOS 27+: steps for a Shortcuts notification automation running the text intent),
                                      # AboutView, FolderPicker, FeedbackMail (pure), MailComposeSheet
     Sync/                            # FileSyncView (storage folder view = Export All + Change Folder)
     Onboarding/                      # OnboardingView + ValuePage/SetupPage + AppearStep/PermissionAction (pure)
