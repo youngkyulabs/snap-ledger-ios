@@ -22,6 +22,31 @@ struct AutomationGuideView: View {
     var body: some View {
         Form {
             Section {
+                HStack(spacing: 14) {
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .font(.title2)
+                        .foregroundStyle(.white)
+                        .frame(width: 48, height: 48)
+                        .background(Color.accentColor.gradient, in: .rect(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("단축어 앱에서 설정해요")
+                            .font(.headline)
+                        Text("아래 세 단계는 단축어 앱에서 진행해요")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+                Button {
+                    if let url = URL(string: "shortcuts://") {
+                        openURL(url)
+                    }
+                } label: {
+                    Label("단축어 앱 열기", systemImage: "arrow.up.right.square")
+                }
+            }
+
+            Section {
                 ForEach(Array(Self.steps.enumerated()), id: \.offset) { index, step in
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
@@ -35,8 +60,6 @@ struct AutomationGuideView: View {
                         Image(systemName: "\(index + 1).circle.fill")
                     }
                 }
-            } header: {
-                Text("단축어 앱에서 아래 순서대로 설정해요")
             } footer: {
                 Text("카드 앱 알림이 오면 결제 내용을 읽어 검토 목록에 넣어요. 결제 내용이 없는 알림은 건너뛰어요.")
             }
@@ -50,16 +73,6 @@ struct AutomationGuideView: View {
                 Text("팁")
             }
             .font(.subheadline)
-
-            Section {
-                Button {
-                    if let url = URL(string: "shortcuts://") {
-                        openURL(url)
-                    }
-                } label: {
-                    Label("단축어 앱 열기", systemImage: "arrow.up.right.square")
-                }
-            }
         }
         .navigationTitle("카드 알림으로 자동 추가")
         .navigationBarTitleDisplayMode(.inline)
