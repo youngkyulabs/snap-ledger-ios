@@ -5,10 +5,18 @@ import SwiftUI
 struct AutomationGuideView: View {
     @Environment(\.openURL) private var openURL
 
-    private static let steps: [(symbol: String, text: String)] = [
-        ("bell.badge", "단축어 앱에서 새 자동화를 만들고, 트리거로 '알림'을 고른 뒤 카드 앱을 선택해요."),
-        ("plus.square", "찰칵가계부의 '\(String(localized: AddExpenseFromTextIntent.title))' 동작을 넣고, 텍스트 칸을 '단축어 입력'으로 지정해요."),
-        ("bolt", "확인 없이 바로 실행되게 하고 '실행 시 보기'를 끄면, 알림마다 결과 창이 뜨지 않아요."),
+    private struct Step {
+        let title: String
+        let detail: String
+    }
+
+    private static let steps: [Step] = [
+        Step(title: "알림 자동화 만들기", detail: "새 자동화 → '알림' → 카드 앱 선택"),
+        Step(
+            title: "찰칵가계부 동작 넣기",
+            detail: "'\(String(localized: AddExpenseFromTextIntent.title))' 추가\n텍스트 칸은 '단축어 입력'으로"
+        ),
+        Step(title: "바로 실행하기", detail: "'실행 시 보기'를 끄면 결과 창이 뜨지 않아요"),
     ]
 
     var body: some View {
@@ -16,9 +24,15 @@ struct AutomationGuideView: View {
             Section {
                 ForEach(Array(Self.steps.enumerated()), id: \.offset) { index, step in
                     Label {
-                        Text("\(index + 1). \(step.text)")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(step.title)
+                                .font(.body.weight(.semibold))
+                            Text(step.detail)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
                     } icon: {
-                        Image(systemName: step.symbol)
+                        Image(systemName: "\(index + 1).circle.fill")
                     }
                 }
             } footer: {
@@ -26,11 +40,12 @@ struct AutomationGuideView: View {
             }
 
             Section {
-                Text("결제 문자를 받는 카드는 '메시지' 자동화에 같은 동작을 붙이면 돼요.")
-                Text("같은 카드에 알림과 문자를 둘 다 걸면 한 결제가 두 번 들어와요.")
+                Label("결제 문자는 '메시지' 자동화로도 돼요", systemImage: "message")
+                Label("알림·문자를 둘 다 걸면 두 번 들어와요", systemImage: "square.on.square")
             } header: {
                 Text("참고")
             }
+            .font(.subheadline)
 
             Section {
                 Button {
