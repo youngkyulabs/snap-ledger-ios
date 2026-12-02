@@ -35,6 +35,8 @@ struct AutomationGuideView: View {
                         Image(systemName: "\(index + 1).circle.fill")
                     }
                 }
+            } header: {
+                Text("단축어 앱에서 아래 순서대로 설정해요")
             } footer: {
                 Text("카드 앱 알림이 오면 결제 내용을 읽어 검토 목록에 넣어요. 결제 내용이 없는 알림은 건너뛰어요.")
             }
