@@ -23,7 +23,7 @@ struct AutomationGuideView: View {
         Form {
             Section {
                 HStack(spacing: 14) {
-                    Image(systemName: "square.stack.3d.up.fill")
+                    Image(systemName: "square.2.layers.3d.fill")
                         .font(.title2)
                         .foregroundStyle(.white)
                         .frame(width: 48, height: 48)
