@@ -44,6 +44,11 @@ struct ExtractionServiceCardholderTests {
         #expect(normalizedMerchant("김민지", source: source) == "김민지")
     }
 
+    @Test func keepsRecipientNamedOnATransferScreen() {
+        let source = "이체 완료\n받는 분 박서연 님\n30,000원\n2026.11.24 12:30"
+        #expect(normalizedMerchant("박서연", source: source) == "박서연")
+    }
+
     @Test func keepsMerchantPrintedOnItsOwnLine() {
         #expect(normalizedMerchant("네이버페이", source: notification) == "네이버페이")
     }

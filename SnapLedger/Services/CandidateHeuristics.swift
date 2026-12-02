@@ -150,13 +150,15 @@ enum CandidateHeuristics {
     }
 
     /// The merchant written next to a transaction's own amount: on the amount line, or after a date or time on
-    /// that line or the two lines below it. A date or time that names nothing takes the line between it and the
-    /// amount, or else the line below it.
+    /// that line or the two lines below it. On a card approval's amount line, a date or time that names nothing
+    /// takes the line between it and the amount, or else the line below it.
     static func anchoredMerchant(amount: Int, lines: [String]) -> String? {
         for index in amountLineIndices(amount: amount, lines: lines) {
             if let name = easyPayName(lines[index]) { return name }
+            let isApproval = FoundationModelsExtractionService.cardApprovalWords.contains(where: lines[index].contains)
             for next in index..<min(index + 3, lines.count) where containsMatch(dateOrTimeInLine, in: lines[next]) {
                 if let name = trailingName(lines[next]) { return name }
+                guard isApproval else { continue }
                 let neighbors = (next > index + 1 ? [next - 1] : []) + (next + 1 < lines.count ? [next + 1] : [])
                 if let name = neighbors.lazy.compactMap({ standaloneName(lines[$0]) }).first { return name }
             }

@@ -186,6 +186,13 @@ struct CandidateHeuristicsTests {
         #expect(CandidateHeuristics.anchoredMerchant(amount: 7800, lines: lines) == "서브웨이 판교점")
     }
 
+    @Test func anchoredMerchantIgnoresDateNeighborsOutsideCardApprovals() {
+        let list = ["스타벅스 강남점", "4,800원", "11/24 08:10", "이마트 성수점", "52,000원"]
+        #expect(CandidateHeuristics.anchoredMerchant(amount: 4800, lines: list) == nil)
+        let receipt = ["스타벅스 강남R점", "합계 9,000원", "거래일시 2026.11.24 12:30", "카드번호 5678-****-****-1234"]
+        #expect(CandidateHeuristics.anchoredMerchant(amount: 9000, lines: receipt) == nil)
+    }
+
     @Test func anchoredMerchantSkipsClocksBelowABareDate() {
         for below in ["오전 11:52", "1분 전", "지금"] {
             let lines = ["27,500원 일시불", "10/10 18:22", below]

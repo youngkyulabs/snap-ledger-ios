@@ -1,11 +1,17 @@
 import Foundation
 
 extension FoundationModelsExtractionService {
-    /// A date written as 2026-11-24, 11/24, 11.24 or 11월 24일; the year groups are set only for the first form.
-    /// A bare 11.24 must end at a space, bracket or comma, so "4.5%" and "1.5L" are not read as dates.
-    private static let sourceDatePattern: NSRegularExpression? = try? NSRegularExpression(
-        pattern: #"(?<!\d)(?:((?:19|20)\d{2})[-./](\d{1,2})[-./](\d{1,2})(?![\d,])|(\d{1,2})[-./](\d{1,2})(?=[\s(),]|$)(?!\s*%)|(\d{1,2})\s*월\s*(\d{1,2})\s*일)"#
-    )
+    /// A date written as 2026-11-24, 11월 24일, or a bare 11/24 or 11.24 followed by a time or weekday (or an 11/24
+    /// ending its line), so ratings, weights, percentages and addresses are not read as dates. The year group is
+    /// set only for the first form.
+    private static let sourceDatePattern: NSRegularExpression? = {
+        let full = #"((?:19|20)\d{2})[-./](\d{1,2})[-./](\d{1,2})(?![\d,])"#
+        let timeOrWeekday = #"(?=\s*(?:\d{1,2}:\d{2}|\(?[월화수목금토일]\)|[월화수목금토일]요일))"#
+        let slashAtLineEnd = #"(?<=/\d|/\d\d)(?=[ \t]*$)"#
+        let bare = #"(\d{1,2})[/.](\d{1,2})(?:"# + timeOrWeekday + "|" + slashAtLineEnd + ")"
+        let korean = #"(\d{1,2})\s*월\s*(\d{1,2})\s*일"#
+        return try? NSRegularExpression(pattern: #"(?m)(?<!\d)(?:"# + [full, bare, korean].joined(separator: "|") + ")")
+    }()
 
     /// Dates written in the text as "yyyy-MM-dd", using `year` where the text gives none.
     static func sourceDates(in text: String, year: Int) -> [String] {
@@ -25,15 +31,15 @@ extension FoundationModelsExtractionService {
         }
     }
 
-    /// The date written next to a payment's amount (its line or the two below), or else the text's only date.
-    static func sourceDate(amount: Int, sourceText: String, year: Int) -> String? {
+    /// The date written next to a payment's amount (its line, or also `linesBelow` lines under it), or else the text's
+    /// only date. Nil when the amount's lines disagree.
+    static func sourceDate(amount: Int, sourceText: String, year: Int, linesBelow: Int) -> String? {
         let lines = sourceText.components(separatedBy: .newlines)
-        for index in CandidateHeuristics.amountLineIndices(amount: amount, lines: lines) {
-            for line in lines[index..<min(index + 3, lines.count)] {
-                if let date = sourceDates(in: line, year: year).first { return date }
-            }
+        let anchored = CandidateHeuristics.amountLineIndices(amount: amount, lines: lines).compactMap { index in
+            lines[index..<min(index + 1 + linesBelow, lines.count)].lazy
+                .compactMap { sourceDates(in: $0, year: year).first }.first
         }
-        let dates = Set(sourceDates(in: sourceText, year: year))
+        let dates = Set(anchored.isEmpty ? sourceDates(in: sourceText, year: year) : anchored)
         return dates.count == 1 ? dates.first : nil
     }
 }

@@ -18,9 +18,9 @@ extension FoundationModelsExtractionService {
 
     /// Whether a merchant answer is the cardholder or the card product on a notification's greeting line, such as
     /// "김민준" or "현대 Z work" in "김민준 님, 현대 Z work 승인". Spacing and the "*" of masked names are ignored;
-    /// a name followed by "님에게" or "님이" is a transfer's other party, not the cardholder.
+    /// a name followed by "님에게" or "님이", or in text without a card approval, is a transfer's other party.
     static func isCardholderGreeting(_ merchant: String, sourceText: String?) -> Bool {
-        guard let sourceText else { return false }
+        guard let sourceText, cardApprovalWords.contains(where: sourceText.contains) else { return false }
         var letters = merchant.filter { !$0.isWhitespace && $0 != "*" }
         if letters.hasSuffix("님") { letters.removeLast() }
         guard !letters.isEmpty else { return false }
@@ -29,6 +29,9 @@ extension FoundationModelsExtractionService {
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return false }
         return regex.firstMatch(in: sourceText, range: NSRange(location: 0, length: (sourceText as NSString).length)) != nil
     }
+
+    /// Words that mark a card approval notification.
+    static let cardApprovalWords = ["승인", "일시불", "할부"]
 
     static func isCardIssuerName(_ name: String) -> Bool {
         let trimmed = name.trimmingCharacters(in: .whitespaces)

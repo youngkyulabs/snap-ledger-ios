@@ -65,6 +65,31 @@ struct ExtractionServiceSourceDateTests {
         #expect(normalizedDate("", amount: 9900, source: source)?.isEmpty == true)
     }
 
+    @Test func ignoresNumbersThatOnlyLookLikeDates() {
+        for line in ["★4.9 (1,203)", "1.5 kg", "2.3 km", "2-3 인분", "역삼동 12-3", "결제 12.30", "할부 2/3 회차"] {
+            let source = "가맹점\n9,900원\n\(line)"
+            #expect(normalizedDate("", amount: 9900, source: source)?.isEmpty == true, "\(line)")
+        }
+    }
+
+    @Test func leavesDateEmptyWhenTheAmountsLinesDisagree() {
+        let source = "4,800원 일시불 11/24 08:10\n스타벅스\n4,800원 일시불 11/25 09:00\n메가커피"
+        #expect(normalizedDate("", amount: 4800, source: source)?.isEmpty == true)
+    }
+
+    @Test func readsOnlyTheAmountLineWhenSeveralPaymentsCameBack() {
+        let source = "스타벅스\n4,800원\n12/01 08:10\n이마트\n52,000원\n11/30 18:00"
+        let out = FoundationModelsExtractionService.normalize(
+            PaymentExtraction(transactions: [
+                PaymentTransaction(date: "", amount: 4800, merchant: "스타벅스", category: "", items: []),
+                PaymentTransaction(date: "", amount: 52000, merchant: "이마트", category: "", items: []),
+            ]),
+            today: today,
+            ocrText: source
+        )
+        #expect(out.transactions.map(\.date) == ["", ""])
+    }
+
     @Test func readsADottedDateBeforeAWeekday() {
         let source = "7,800원 일시불 승인\n서브웨이 판교점\n10.08 (목) 12:35"
         #expect(normalizedDate("", amount: 7800, source: source) == "2026-10-08")

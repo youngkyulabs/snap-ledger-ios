@@ -313,7 +313,9 @@ struct FoundationModelsExtractionService: ExtractionService {
             var t = foldingRestatedItem(listed, sourceText: ocrText)
             if !dropDates, t.date.trimmingCharacters(in: .whitespaces).isEmpty, let ocrText {
                 let year = calendar.component(.year, from: today)
-                t.date = sourceDate(amount: t.amount, sourceText: ocrText, year: year) ?? ""
+                // With several payments, a line below one amount may hold the next payment's date.
+                let linesBelow = extraction.transactions.count == 1 ? 2 : 0
+                t.date = sourceDate(amount: t.amount, sourceText: ocrText, year: year, linesBelow: linesBelow) ?? ""
             }
             if dropDates {
                 t.date = ""
