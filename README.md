@@ -37,7 +37,7 @@
 - **월 정산** — 수입·카드 사용액(이번 달 + 이번 달 빠져나간 전월 카드대금)·저축·계좌별 잔액·자금 변동을 입력해 '실제 쓴 돈'과 '기록한 돈'을 대조. 전월 값은 자동 이월 프리필되고, 이미 정산을 마친 달에 항목을 추가하면 저장 전 경고. 결과는 저장 폴더에 `reconciliations-YYYY-MM.csv`로 내보내져 AI에게 그대로 분석을 맡길 수 있음 (지출 CSV와 동일한 한 방향 export)
 - **야간 알림** — 매일 설정한 시각에 검토 대기 건수 알림 (홈 화면 아이콘 뱃지도 동기화)
 - **백그라운드 처리** — BGTaskScheduler로 앱 미사용 시에도 catch-up 처리
-- **Shortcuts/Siri** — `AddExpenseFromImageIntent`(이미지)·`AddExpenseFromTextIntent`(결제 문자·알림 본문)로 음성·자동화에서 호출 가능. 인텐트는 앱의 모델 컨테이너를 공유해 학습한 카테고리가 그대로 적용되고, 설정 → 카드 알림으로 자동 추가(iOS 27+)에서 알림 자동화 설정을 안내
+- **Shortcuts/Siri** — `AddExpenseFromImageIntent`(이미지)·`AddExpenseFromTextIntent`(결제 문자·알림 제목과 본문)로 음성·자동화에서 호출 가능. 인텐트는 앱의 모델 컨테이너를 공유해 학습한 카테고리가 그대로 적용되고, 설정 → 카드 알림으로 자동 추가(iOS 27+)에서 알림 자동화 설정을 안내
 - **CSV / TSV 출력** — BOM + UTF-8, NSFileCoordinator로 다중 프로세스 안전
 
 ## 요구사항
