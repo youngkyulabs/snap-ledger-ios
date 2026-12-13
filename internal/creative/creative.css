@@ -15,9 +15,9 @@ body {
 }
 .canvas { position: relative; width: 2622px; height: 1475px; }
 
-/* Apple's template safe area is y 330–811; iPhone shows only y 205–835, so content sits a little higher. */
+/* iPhone search results show the 3:2 crop x 770–1855, y 205–930; content is centered in it. */
 .search .flow {
-  position: absolute; left: 919px; top: 270px; width: 785px; height: 520px;
+  position: absolute; left: 919px; top: 310px; width: 785px; height: 520px;
   justify-content: center; gap: 25px;
 }
 .search .lead { display: flex; flex-direction: column; gap: 34px; }
