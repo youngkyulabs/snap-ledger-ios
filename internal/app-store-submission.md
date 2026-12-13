@@ -68,6 +68,7 @@ What's New와 글자 그대로 같으면 업로드 전에 멈춘다.
 
 ### 이전 버전 노트 (내려간 What's New)
 ```
+1.5 — 최근 기록 탭에 날마다 쓴 금액을 보여주는 달력이 생겼습니다. 홈 화면·웹페이지·메신저 위 알림 배너에서 카드사 이름이 가맹점으로 들어가던 문제와 긴 영수증·중복 기록을 고쳤고, 예산 한도 화면에 그달 총 예산이 표시되며, 전체 내보내기가 기록 없는 달의 백업 파일을 지울지 묻습니다.
 1.4 — 문자·메신저의 결제 알림 문구를 공유 시트로 바로 보낼 수 있게 됐고, 예산과 통계를 합친 월간 요약 탭이 생겼습니다. 월 정산에 전월 카드대금 칸이 추가됐고, 정산을 마친 달에 지출을 추가하면 저장 전에 짚어줍니다. 연도 없는 알림이 작년 날짜로 잡히던 문제도 고쳤습니다.
 1.3 — 최근 기록을 가맹점·카테고리·메모·금액으로 검색할 수 있게 됐고, 검토 화면이 오래됐거나 미래로 잡힌 날짜를 경고 아이콘으로 짚어줍니다. 자동 추출 정확도(날짜 환각·과분할·지운 카테고리)도 개선됐습니다.
 1.2.1 — 지출을 저장하면 그 카테고리가 이번 달 예산의 80%에 닿거나 초과했을 때 검토 화면 아래에 토스트로 알려줍니다(별도 권한 없이 앱 안에서만).
@@ -126,6 +127,11 @@ To exercise the extraction flow:
    (expenses-YYYY-MM.csv; columns: date, description, category, amount, note)
    is also exported as a one-way backup — this folder is optional.
 
+The app also offers a Shortcuts action, "텍스트에서 지출 추가", which adds
+the payment in a given text to the Review tab. On iOS 27, Settings →
+"카드 알림으로 자동 추가" shows how to run it from a Shortcuts notification
+automation; the automation is optional and set up by the user.
+
 OCR and extraction run entirely on device (no network). Data is stored only
 in the user's own private CloudKit database; the app uses no developer server.
 There is no account sign-up, no purchase, no advertising.
@@ -179,3 +185,5 @@ There is no account sign-up, no purchase, no advertising.
 | 1.2.1 | 2026-06-28 갱신 | 검토 저장 시 예산 임계(80%/초과) 하단 플로팅 토스트 표시 (검토 탭, 권한 불필요) |
 | 1.3 | 2026-07-18 갱신 | 최근 기록 검색(가맹점·카테고리·메모·금액) + 검토 날짜 경고 아이콘 + 자동 추출 정확도 개선(날짜 환각·과분할·off-list 카테고리 폴백) |
 | 1.4 | 2026-09-20 갱신 | 공유 시트 텍스트 수신(스크린샷 없이 알림 문구 공유) + 통계·예산을 합친 월간 요약 탭(탭 5→4) + 월 정산 전월 카드대금 + 정산 완료 월 경고 + 항목 행 정리 + 연도 미표기 날짜 스냅 |
+| 1.5 | 2026-10-26 갱신 | 최근 기록 달력 + 알림 배너 화면의 가맹점 보정 + 긴 영수증 합계 저장·승인 줄 중복 제거 + 예산 한도 화면 총 예산 + 정산 완료 경고는 차이 없는 달만 + 전체 내보내기의 빈 달 파일 정리
+| 1.6 | 2026-12-13 갱신 | 단축어 '텍스트에서 지출 추가' 동작 + 설정의 카드 알림 자동화 안내(iOS 27+) + 명의자 이름·카드 상품명 가맹점 제거 + 비운 날짜를 원문에서 읽기 + 지역화폐 인센티브 줄·지어낸 품목 정리 + 직접 입력한 0원 저장
