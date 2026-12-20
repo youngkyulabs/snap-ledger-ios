@@ -5,8 +5,10 @@ import UniformTypeIdentifiers
 
 @Suite
 struct ClipboardImportTests {
-    private func makeBoard() -> UIPasteboard {
-        UIPasteboard.withUniqueName()
+    private func withBoard(_ body: (UIPasteboard) -> Void) {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        body(board)
     }
 
     private func makeImage() -> UIImage {
@@ -16,37 +18,45 @@ struct ClipboardImportTests {
         }
     }
 
+    private func files(_ outcome: ClipboardImport.Outcome) -> [ClipboardImport.File] {
+        if case .files(let files) = outcome { return files }
+        return []
+    }
+
     @Test func textBecomesTrimmedTxtFile() {
-        let board = makeBoard()
-        board.string = "  신한카드 5,000원 일시불 스타벅스\n"
+        withBoard { board in
+            board.string = "  신한카드 5,000원 일시불 스타벅스\n"
 
-        let files = ClipboardImport.read(from: board)
+            let read = files(ClipboardImport.read(from: board))
 
-        #expect(files.map(\.fileExtension) == ["txt"])
-        #expect(files.first.flatMap { String(bytes: $0.data, encoding: .utf8) } == "신한카드 5,000원 일시불 스타벅스")
+            #expect(read.map(\.fileExtension) == ["txt"])
+            #expect(read.first.flatMap { String(bytes: $0.data, encoding: .utf8) } == "신한카드 5,000원 일시불 스타벅스")
+        }
     }
 
     @Test func imageWinsOverText() {
-        let board = makeBoard()
-        let item: [String: Any] = [
-            UTType.png.identifier: makeImage(),
-            UTType.utf8PlainText.identifier: "스타벅스 5,000원",
-        ]
-        board.setItems([item])
+        withBoard { board in
+            let item: [String: Any] = [
+                UTType.png.identifier: makeImage(),
+                UTType.utf8PlainText.identifier: "스타벅스 5,000원",
+            ]
+            board.setItems([item])
 
-        let files = ClipboardImport.read(from: board)
-
-        #expect(files.map(\.fileExtension) == ["png"])
+            #expect(files(ClipboardImport.read(from: board)).map(\.fileExtension) == ["png"])
+        }
     }
 
     @Test func blankTextYieldsNothing() {
-        let board = makeBoard()
-        board.string = " \n "
+        withBoard { board in
+            board.string = " \n "
 
-        #expect(ClipboardImport.read(from: board).isEmpty)
+            #expect(ClipboardImport.read(from: board) == .nothing)
+        }
     }
 
     @Test func emptyBoardYieldsNothing() {
-        #expect(ClipboardImport.read(from: makeBoard()).isEmpty)
+        withBoard { board in
+            #expect(ClipboardImport.read(from: board) == .nothing)
+        }
     }
 }

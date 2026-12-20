@@ -2,22 +2,32 @@ import UIKit
 
 /// Reads what the + menu's paste imports into the inbox: images first, else text.
 enum ClipboardImport {
-    struct File {
+    struct File: Equatable {
         let data: Data
         let fileExtension: String
     }
 
+    enum Outcome: Equatable {
+        case files([File])
+        case nothing
+        /// The pasteboard has content but returned none, as when the paste prompt is denied.
+        case unreadable
+    }
+
     /// `has*` checks run first because they do not trigger the paste prompt.
-    static func read(from board: UIPasteboard = .general) -> [File] {
+    static func read(from board: UIPasteboard = .general) -> Outcome {
         if board.hasImages {
-            let images = board.images ?? board.image.map { [$0] } ?? []
+            guard let images = board.images ?? board.image.map({ [$0] }) else { return .unreadable }
             let files = images.compactMap(imageFile)
-            if !files.isEmpty { return files }
+            if !files.isEmpty { return .files(files) }
         }
-        if board.hasStrings, let text = board.string.flatMap(InboxPayload.clippedText) {
-            return [File(data: Data(text.utf8), fileExtension: InboxPayload.textExtension)]
+        if board.hasStrings {
+            guard let string = board.string else { return .unreadable }
+            if let text = InboxPayload.clippedText(string) {
+                return .files([File(data: Data(text.utf8), fileExtension: InboxPayload.textExtension)])
+            }
         }
-        return []
+        return .nothing
     }
 
     private static func imageFile(_ image: UIImage) -> File? {

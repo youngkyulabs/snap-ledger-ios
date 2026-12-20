@@ -396,9 +396,14 @@ extension ReviewListView {
     }
 
     fileprivate func pasteFromClipboard() {
-        let files = ClipboardImport.read()
-        guard !files.isEmpty else {
+        let files: [ClipboardImport.File]
+        switch ClipboardImport.read() {
+        case .files(let read): files = read
+        case .nothing:
             importError = "클립보드에 이미지나 텍스트가 없어요."
+            return
+        case .unreadable:
+            importError = "클립보드를 읽지 못했어요. 붙여넣기를 허용했는지 확인해 주세요."
             return
         }
         var inserted = 0
