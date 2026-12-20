@@ -31,12 +31,9 @@ struct AddExpenseFromTextIntent: AppIntent {
 
 /// Decides what an intent's text becomes in the inbox (pure).
 enum IntentTextInput {
-    /// Same cap the share extension applies to shared text.
-    static let maxLength = 2_000
-
     /// Trimmed and capped text, or nil when it shows no payment signal; unattended automations queue nothing for it.
     static func payload(from text: String) -> String? {
-        let clipped = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxLength))
+        guard let clipped = InboxPayload.clippedText(text) else { return nil }
         return CandidateHeuristics.hasPaymentSignal(clipped) ? clipped : nil
     }
 }

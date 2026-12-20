@@ -104,7 +104,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     CategoryLearner.swift            # Merchant → category learning & lookup
     CategoryValidation.swift         # Determines if a category is off-list (warning only, pure)
     ImageImporter.swift              # Normalize imports from + menu (photos, clipboard, files, drop) → inbox
-    InboxPayload.swift               # Classifies an inbox file as image or shared text (.txt) + reads text (pure)
+    InboxPayload.swift               # Classifies an inbox file as image or shared text (.txt) + reads text + trims/caps text at 2,000 chars (pure)
     CandidateAutoFill.swift          # Auto-fill category/amount by merchant on new review entry (pure)
     EntryReorder.swift               # Drag-and-drop item reordering → sortOrder recalculation (pure, shared with reconciliation items)
     EntrySaveValidation.swift        # Required field validation before saving review entry (pure; a 0 amount saves only when typed)
@@ -128,6 +128,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     CSVParser.swift                  # Parser for History tab monthly CSV viewer
     BookmarkStore.swift              # Security-scoped bookmark creation & resolution
     FolderBookmarkHelper.swift       # BookmarkStore wrapper — applies URL → AppSettings.csvFolderBookmark
+    ClipboardImport.swift            # Reads the pasteboard for + menu paste: images, else text (trimmed, capped) as .txt
     ClipboardExporter.swift          # Exports review/history entries to TSV (+HTML) payload (for pasting into Numbers)
     ReconciliationCSV.swift          # Monthly reconciliation CSV (reconciliations-YYYY-MM.csv) writer/parser — AI-friendly export
     BudgetCSV.swift                  # Monthly budget CSV (budgets-YYYY-MM.csv) writer (category, limit) — AI-friendly export
@@ -184,7 +185,7 @@ SnapLedgerUITests/                   # XCTest UI tests
 
 1. **Share Sheet → Inbox File → Main App Reconcile**
    The Share Extension does not create `PendingImage` rows directly. It only writes files to `App Group container/inbox/` and dismisses. The main app reconciles the inbox on launch, foreground transition, or BGTask execution via `PendingProcessor.reconcileInbox`, creating `PendingImage` rows for any unmapped files. This design avoids sharing `.swift` files across target memberships under Xcode 16 `PBXFileSystemSynchronizedRootGroup` — the extension only needs an inline App Group identifier constant without depending on SwiftData.
-   - **Images and Text Share the Same Inbox**: The extension accepts images (`NSExtensionActivationSupportsImageWithMaxCount`) and plain text (`NSExtensionActivationSupportsText`; the dictionary keys are OR'd, so the extension appears in both share sheets). Shared text is written as `UUID.txt` (trimmed, capped at 2,000 characters by `ShareViewController.maxTextLength` to keep whole articles out of the inbox; fitting the model is the extraction service's job, see Decision 4). An item's text is used only when none of its images reached the inbox, so a post with a screenshot plus a caption stays one entry; `attributedContentText` is the last fallback for apps that attach no provider. `InboxPayload.isText` routes `.txt` files past OCR straight into the payment-signal gate; everything after that is the same pipeline, so the only text-specific pieces are the failure copy (`noPaymentSignalTextReason`) and the review preview (`InboxTextView` instead of the image).
+   - **Images and Text Share the Same Inbox**: The extension accepts images (`NSExtensionActivationSupportsImageWithMaxCount`) and plain text (`NSExtensionActivationSupportsText`; the dictionary keys are OR'd, so the extension appears in both share sheets). Shared text is written as `UUID.txt` (trimmed, capped at 2,000 characters by `ShareViewController.maxTextLength` — `InboxPayload.maxTextLength` on the app side, since the targets share no code — to keep whole articles out of the inbox; fitting the model is the extraction service's job, see Decision 4). An item's text is used only when none of its images reached the inbox, so a post with a screenshot plus a caption stays one entry; `attributedContentText` is the last fallback for apps that attach no provider. The + menu's paste follows the same rule (`ClipboardImport`): pasteboard images first, else its text as `UUID.txt`; a read the paste prompt denied reports that instead of an empty clipboard. `InboxPayload.isText` routes `.txt` files past OCR straight into the payment-signal gate; everything after that is the same pipeline, so the only text-specific pieces are the failure copy (`noPaymentSignalTextReason`) and the review preview (`InboxTextView` instead of the image).
 
 2. **Guard Foundation Models**
    Always check `FoundationModelsExtractionService.isAvailable`. If unavailable, processing drains are skipped entirely (`ContentView.drainPending`, `BackgroundRefresh.handle`), and the intents (`InboxIntentRunner`) report "Added to queue" instead. Note that Apple Intelligence may be unavailable in simulators, requiring on-device testing.

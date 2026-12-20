@@ -108,7 +108,7 @@ struct InboxTextView: View {
 
     var body: some View {
         ScrollView {
-            Text(text ?? "공유한 내용을 찾을 수 없어요.")
+            Text(text ?? "원본 텍스트를 찾을 수 없어요.")
                 .font(.callout)
                 .foregroundStyle(text == nil ? .secondary : .primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,6 +119,6 @@ struct InboxTextView: View {
         .task(id: filename) {
             text = InboxTextLoader.load(filename: filename)
         }
-        .accessibilityLabel("공유한 내용")
+        .accessibilityLabel("원본 텍스트")
     }
 }

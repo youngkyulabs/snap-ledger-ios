@@ -229,7 +229,7 @@ struct PendingProcessor {
     }
 
     nonisolated static let noPaymentSignalReason = "이미지에서 결제 정보를 찾지 못했어요."
-    nonisolated static let noPaymentSignalTextReason = "공유한 글에서 결제 정보를 찾지 못했어요."
+    nonisolated static let noPaymentSignalTextReason = "텍스트에서 결제 정보를 찾지 못했어요."
 
     /// Checks whether failed item is eligible for retry.
     nonisolated static func isRetryable(failureMessage: String?) -> Bool {
