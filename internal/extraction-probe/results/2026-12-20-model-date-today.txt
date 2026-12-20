@@ -1,0 +1,25 @@
+Model answers the prompt's today instead of the printed date (fix/model-date-copies-today), 2026-12-20.
+Found while pasting a card approval (12/19) into the review tab: the entry was saved as 12/20 (today).
+
+Model runs on this Mac (AFM 3 Core Advanced, text input, app instructions, made-up cardholders), main's post-processing:
+  Shinhan one line  "신한카드(1234)승인 홍*동 12,500원 일시불 12/19 13:05 스타벅스 역삼점 누적 520,000원"  today 9/9
+  Shinhan lines     same SMS split over lines (amount line, then "12/19 13:05")                today 4/4
+  KB lines          "8,900원 일시불" / "12/15 09:10" / 이디야커피                               today 3/4, empty 1/4
+  Hyundai greeting  "32,000원 일시불, 12/11 19:40" / 쿠팡                                       today 4/4
+  Samsung           "45,000원 일시불" / "11/28 18:22 교보문고"                                  correct 1/4, empty 3/4
+  control: date is today (12/20)                                                               today 3/4, empty 1/4
+The prompt states today (for a missing year) and the model copies it; a given date was never replaced, so the
+empty-date fill (sourceDate) did not apply. Pass criteria fixed before measuring: replay unchanged on
+pass/recall/precision with every changed date matching the truth, the four failing layouts correct in at least
+11/12 runs, controls unchanged, and unit tests for a loose-format date, a dateless banner and two payments.
+
+A first version replaced any model date the strict pattern did not find, using sourceDate's text-only-date
+fallback too. Replay showed two wrong changes: tuning b6 (a dateless "지금" banner took a news article's
+2026.10.10) and tuning b2 (a bill's "10/25 청구될" date the strict pattern misses was overwritten). Final rule:
+replace only when the month/day is printed nowhere in any form, and only with the date beside the amount.
+
+Replay P0 of the committed raw records, main vs branch (no model calls):
+  tuning   (2026-10-11 records)  pass 37/72 recall 54% precision 50% date 113/116 -> unchanged (3 records, all to truth)
+  holdout3 (2026-10-13 records)  pass 38/96 recall 46% precision 38% date 48/68 -> date 55/68 (9 records, all to truth)
+  holdout3 (2026-11-24 records)  unchanged, 0 records changed
+Branch model reruns: the four failing layouts 12/12 correct, Samsung 3/3, control 3/3 today.

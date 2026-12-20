@@ -4,7 +4,7 @@ import Foundation
 import Testing
 @testable import SnapLedger
 
-/// Verifies that a date the model left empty is read from the source text near the payment's amount.
+/// Verifies that a date the model left empty, or gave without the text printing it, is read from the source text near the payment's amount.
 @MainActor
 struct ExtractionServiceSourceDateTests {
     private let today = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 12))!
@@ -95,9 +95,47 @@ struct ExtractionServiceSourceDateTests {
         #expect(normalizedDate("", amount: 7800, source: source) == "2026-10-08")
     }
 
-    @Test func keepsTheModelsDate() {
+    @Test func replacesAModelDateTheTextNeverWrites() {
         let source = "6,000원 일시불, 11/15 12:30\n가맹점"
-        #expect(normalizedDate("2026-11-14", amount: 6000, source: source) == "2026-11-14")
+        #expect(normalizedDate("2026-11-14", amount: 6000, source: source) == "2026-11-15")
+    }
+
+    @Test func replacesTodayCopiedFromThePrompt() {
+        let source = "[Web발신]\n신한카드(1234)승인 홍*동 12,500원 일시불 11/19 13:05 스타벅스 역삼점 누적 520,000원"
+        #expect(normalizedDate("2026-12-02", amount: 12500, source: source) == "2026-11-19")
+    }
+
+    @Test func keepsAModelDateTheTextWritesInAnotherForm() {
+        let source = "11/14 주문\n39,000원 결제 완료 11/16(월) 도착 예정"
+        #expect(normalizedDate("2026-11-14", amount: 39000, source: source) == "2026-11-14")
+    }
+
+    @Test func keepsTheModelsDateWhenNoDateSitsBesideTheAmount() {
+        let source = "토스페이 결제 완료\n12,000원 • 씨네Q 신도림\n지금\n아이폰 출시\n가격은 1,550,000원부터\n입력 2026.11.10 09:30"
+        #expect(normalizedDate("2026-12-02", amount: 12000, source: source) == "2026-12-02")
+    }
+
+    @Test func replacesEachPaymentsDateFromItsOwnAmountLine() {
+        let source = "스타벅스\n4,800원 승인 11/30 08:10\n이마트\n52,000원 승인 11/29 18:00"
+        let out = FoundationModelsExtractionService.normalize(
+            PaymentExtraction(transactions: [
+                PaymentTransaction(date: "2026-12-02", amount: 4800, merchant: "스타벅스", category: "", items: []),
+                PaymentTransaction(date: "2026-12-02", amount: 52000, merchant: "이마트", category: "", items: []),
+            ]),
+            today: today,
+            ocrText: source
+        )
+        #expect(out.transactions.map(\.date) == ["2026-11-30", "2026-11-29"])
+    }
+
+    @Test(arguments: ["10/8 결제", "10.08", "10월 8일", "2026-10-08", "10 / 08"])
+    func monthDayIsWritten(text: String) {
+        #expect(FoundationModelsExtractionService.monthDayIsWritten("2026-10-08", in: text))
+    }
+
+    @Test(arguments: ["10/80", "110/8", "10/18", "8/10", "1008"])
+    func monthDayIsNotWritten(text: String) {
+        #expect(FoundationModelsExtractionService.monthDayIsWritten("2026-10-08", in: text) == false)
     }
 
     @Test func leavesDateEmptyWhenTextHasNoDate() {

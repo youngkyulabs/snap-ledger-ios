@@ -199,14 +199,14 @@ struct FoundationModelsExtractionService: ExtractionService {
     }
 
     /// Year/month/day split out of a raw date string.
-    private struct DateParts {
+    struct DateParts {
         let year: Int
         let month: Int
         let day: Int
     }
 
     /// Splits a date string into components, accepting `-`, `/`, and `.` separators.
-    private static func dateParts(_ raw: String) -> DateParts? {
+    static func dateParts(_ raw: String) -> DateParts? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
@@ -311,11 +311,19 @@ struct FoundationModelsExtractionService: ExtractionService {
             if isCardholderGreeting(named.merchant, sourceText: ocrText) { named.merchant = "" }
             let listed = droppingNonSpendingItems(droppingExampleItems(named))
             var t = foldingRestatedItem(listed, sourceText: ocrText)
-            if !dropDates, t.date.trimmingCharacters(in: .whitespaces).isEmpty, let ocrText {
+            if !dropDates, let ocrText {
                 let year = calendar.component(.year, from: today)
                 // With several payments, a line below one amount may hold the next payment's date.
                 let linesBelow = extraction.transactions.count == 1 ? 2 : 0
-                t.date = sourceDate(amount: t.amount, sourceText: ocrText, year: year, linesBelow: linesBelow) ?? ""
+                if t.date.trimmingCharacters(in: .whitespaces).isEmpty {
+                    t.date = sourceDate(amount: t.amount, sourceText: ocrText, year: year, linesBelow: linesBelow) ?? ""
+                } else if !monthDayIsWritten(t.date, in: ocrText),
+                          let written = sourceDate(
+                              amount: t.amount, sourceText: ocrText, year: year, linesBelow: linesBelow, anchoredOnly: true
+                          ) {
+                    // The model can answer the prompt's today instead of the date printed beside the amount.
+                    t.date = written
+                }
             }
             if dropDates {
                 t.date = ""

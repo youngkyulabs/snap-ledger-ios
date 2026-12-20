@@ -32,14 +32,25 @@ extension FoundationModelsExtractionService {
     }
 
     /// The date written next to a payment's amount (its line, or also `linesBelow` lines under it), or else the text's
-    /// only date. Nil when the amount's lines disagree.
-    static func sourceDate(amount: Int, sourceText: String, year: Int, linesBelow: Int) -> String? {
+    /// only date unless `anchoredOnly`. Nil when the amount's lines disagree.
+    static func sourceDate(
+        amount: Int, sourceText: String, year: Int, linesBelow: Int, anchoredOnly: Bool = false
+    ) -> String? {
         let lines = sourceText.components(separatedBy: .newlines)
         let anchored = CandidateHeuristics.amountLineIndices(amount: amount, lines: lines).compactMap { index in
             lines[index..<min(index + 1 + linesBelow, lines.count)].lazy
                 .compactMap { sourceDates(in: $0, year: year).first }.first
         }
+        if anchored.isEmpty && anchoredOnly { return nil }
         let dates = Set(anchored.isEmpty ? sourceDates(in: sourceText, year: year) : anchored)
         return dates.count == 1 ? dates.first : nil
+    }
+
+    /// Whether the text prints the month and day of `date` in any form (M/D, M.D, M-D, M월 D일), with or without a
+    /// time or weekday after it.
+    static func monthDayIsWritten(_ date: String, in text: String) -> Bool {
+        guard let parts = dateParts(date) else { return false }
+        let pattern = #"(?<!\d)0?"# + "\(parts.month)" + #"(?:\s*[-./]\s*|\s*월\s*)0?"# + "\(parts.day)" + #"(?!\d)"#
+        return text.range(of: pattern, options: .regularExpression) != nil
     }
 }
