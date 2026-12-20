@@ -104,7 +104,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     CategoryLearner.swift            # Merchant → category learning & lookup
     CategoryValidation.swift         # Determines if a category is off-list (warning only, pure)
     ImageImporter.swift              # Normalize imports from + menu (photos, clipboard, files, drop) → inbox
-    InboxPayload.swift               # Classifies an inbox file as image or shared text (.txt) + reads text (pure)
+    InboxPayload.swift               # Classifies an inbox file as image or shared text (.txt) + reads text + trims/caps text at 2,000 chars (pure)
     CandidateAutoFill.swift          # Auto-fill category/amount by merchant on new review entry (pure)
     EntryReorder.swift               # Drag-and-drop item reordering → sortOrder recalculation (pure, shared with reconciliation items)
     EntrySaveValidation.swift        # Required field validation before saving review entry (pure; a 0 amount saves only when typed)
@@ -128,6 +128,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     CSVParser.swift                  # Parser for History tab monthly CSV viewer
     BookmarkStore.swift              # Security-scoped bookmark creation & resolution
     FolderBookmarkHelper.swift       # BookmarkStore wrapper — applies URL → AppSettings.csvFolderBookmark
+    ClipboardImport.swift            # Reads the pasteboard for + menu paste: images, else text (trimmed, capped) as .txt
     ClipboardExporter.swift          # Exports review/history entries to TSV (+HTML) payload (for pasting into Numbers)
     ReconciliationCSV.swift          # Monthly reconciliation CSV (reconciliations-YYYY-MM.csv) writer/parser — AI-friendly export
     BudgetCSV.swift                  # Monthly budget CSV (budgets-YYYY-MM.csv) writer (category, limit) — AI-friendly export

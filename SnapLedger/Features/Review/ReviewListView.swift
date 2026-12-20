@@ -396,17 +396,15 @@ extension ReviewListView {
     }
 
     fileprivate func pasteFromClipboard() {
-        let board = UIPasteboard.general
-        let images: [UIImage] = board.images ?? board.image.map { [$0] } ?? []
-        guard !images.isEmpty else {
-            importError = "클립보드에 이미지가 없어요."
+        let files = ClipboardImport.read()
+        guard !files.isEmpty else {
+            importError = "클립보드에 이미지나 텍스트가 없어요."
             return
         }
         var inserted = 0
-        for image in images {
-            guard let data = image.pngData() ?? image.jpegData(compressionQuality: 0.95) else { continue }
+        for file in files {
             do {
-                try ImageImporter.ingest(data: data, suggestedExtension: "png", in: modelContext)
+                try ImageImporter.ingest(data: file.data, suggestedExtension: file.fileExtension, in: modelContext)
                 inserted += 1
             } catch {
                 importError = (error as? any LocalizedError)?.errorDescription

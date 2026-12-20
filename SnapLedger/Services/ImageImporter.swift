@@ -13,7 +13,7 @@ enum ImageImporter {
 
         var errorDescription: String? {
             switch self {
-            case .writeFailed(let err): "이미지 저장에 실패했어요: \(err.localizedDescription)"
+            case .writeFailed(let err): "파일 저장에 실패했어요: \(err.localizedDescription)"
             case .persistFailed(let err): "기록 추가에 실패했어요: \(err.localizedDescription)"
             }
         }
