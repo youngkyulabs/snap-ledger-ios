@@ -23,3 +23,11 @@ Replay P0 of the committed raw records, main vs branch (no model calls):
   holdout3 (2026-10-13 records)  pass 38/96 recall 46% precision 38% date 48/68 -> date 55/68 (9 records, all to truth)
   holdout3 (2026-11-24 records)  unchanged, 0 records changed
 Branch model reruns: the four failing layouts 12/12 correct, Samsung 3/3, control 3/3 today.
+
+Subagent review of the branch (31 hand-written model answers, main vs branch normalize, a few model calls) found the
+rule replaced a correct today on just-paid screens with a later date beside the amount, then the year step moved it
+to last year: a movie screen "토스페이 결제 완료 24,000원 / 12/24(목) 19:30" was saved as 2025-12-24 in 3/3 model runs
+(main 2026-12-20). Same for KTX, check-in, delivery, due dates; a line-end "할부 2/3" became 02-03, and a stacked
+banner took the next payment's date. Fixes: the replacement must land within the 90 days up to today after the year
+step, and lines below the amount stop at another payment's amount (running totals, balances, limits and rewards do
+not count). All those cases now match main; replay and the six model layouts above are unchanged by the fixes.

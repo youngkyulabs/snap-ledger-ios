@@ -31,15 +31,62 @@ extension FoundationModelsExtractionService {
         }
     }
 
+    /// The transaction's date before the year step: the model's, or the one printed beside its amount when the model
+    /// left it empty or gave one the text never prints (it can answer the prompt's today).
+    static func resolvedDate(
+        _ t: PaymentTransaction, sourceText: String, transactionCount: Int,
+        today: Date, calendar: Calendar
+    ) -> String {
+        let year = calendar.component(.year, from: today)
+        // With several payments, a line below one amount may hold the next payment's date.
+        let linesBelow = transactionCount == 1 ? 2 : 0
+        if t.date.trimmingCharacters(in: .whitespaces).isEmpty {
+            return sourceDate(amount: t.amount, sourceText: sourceText, year: year, linesBelow: linesBelow) ?? ""
+        }
+        guard !monthDayIsWritten(t.date, in: sourceText),
+              let written = sourceDate(
+                  amount: t.amount, sourceText: sourceText, year: year, linesBelow: linesBelow, anchoredOnly: true
+              )
+        else { return t.date }
+        let stepped = !hasExplicitYear(sourceText)
+            ? snapYearToNearest(written, today: today, calendar: calendar)
+            : normalizeYear(written, today: today, calendar: calendar)
+        // A payment is not in the future, so a later date beside the amount is a screening, arrival or due date.
+        return isRecentPast(stepped, today: today, calendar: calendar) ? written : t.date
+    }
+
+    /// Whether `date` falls on `today` or within the 90 days before it.
+    private static func isRecentPast(_ date: String, today: Date, calendar: Calendar) -> Bool {
+        guard let parts = dateParts(date),
+              let day = calendar.date(from: DateComponents(year: parts.year, month: parts.month, day: parts.day)),
+              let days = calendar.dateComponents(
+                  [.day], from: calendar.startOfDay(for: day), to: calendar.startOfDay(for: today)
+              ).day
+        else { return false }
+        return (0...90).contains(days)
+    }
+
+    /// Whether a line holds a won amount other than a running total, balance, limit or reward.
+    private static func holdsPaymentAmount(_ line: String) -> Bool {
+        let bookkeeping = #"(?:누적|잔액|한도|포인트|적립|캐시백)\s*:?\s*[\d,]+\s*원"#
+        let cleared = line.replacingOccurrences(of: bookkeeping, with: "", options: .regularExpression)
+        return cleared.range(of: #"\d[\d,]*\s*원"#, options: .regularExpression) != nil
+    }
+
     /// The date written next to a payment's amount (its line, or also `linesBelow` lines under it), or else the text's
-    /// only date unless `anchoredOnly`. Nil when the amount's lines disagree.
+    /// only date unless `anchoredOnly`, which also stops below the amount at another payment's amount. Nil when the
+    /// amount's lines disagree.
     static func sourceDate(
         amount: Int, sourceText: String, year: Int, linesBelow: Int, anchoredOnly: Bool = false
     ) -> String? {
         let lines = sourceText.components(separatedBy: .newlines)
         let anchored = CandidateHeuristics.amountLineIndices(amount: amount, lines: lines).compactMap { index in
-            lines[index..<min(index + 1 + linesBelow, lines.count)].lazy
-                .compactMap { sourceDates(in: $0, year: year).first }.first
+            var window = lines[index..<min(index + 1 + linesBelow, lines.count)]
+            // Below the amount, a line with another payment's amount belongs to that payment.
+            if anchoredOnly, let next = window.dropFirst().firstIndex(where: holdsPaymentAmount) {
+                window = window[..<next]
+            }
+            return window.lazy.compactMap { sourceDates(in: $0, year: year).first }.first
         }
         if anchored.isEmpty && anchoredOnly { return nil }
         let dates = Set(anchored.isEmpty ? sourceDates(in: sourceText, year: year) : anchored)

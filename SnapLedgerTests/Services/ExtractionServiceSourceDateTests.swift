@@ -128,6 +128,37 @@ struct ExtractionServiceSourceDateTests {
         #expect(out.transactions.map(\.date) == ["2026-11-30", "2026-11-29"])
     }
 
+    @Test(arguments: [
+        "CGV 용산아이파크몰\n토스페이 결제 완료 24,000원\n12/24(목) 19:30 | 3관 | 2매",
+        "주문 완료\n24,000원 결제\n12/04(금) 도착 예정",
+        "현대카드 승인\n24,000원 할부 2/3",
+    ])
+    func keepsTheModelsDateWhenTheDateBesideTheAmountIsNotAPastPayment(source: String) {
+        #expect(normalizedDate("2026-12-02", amount: 24000, source: source) == "2026-12-02")
+    }
+
+    @Test func keepsTheModelsDateWhenTheLineBelowIsAnotherPayment() {
+        let source = "토스\n4,800원 결제 완료\n이마트 52,000원 승인 11/30 18:00"
+        #expect(normalizedDate("2026-12-02", amount: 4800, source: source) == "2026-12-02")
+    }
+
+    @Test func readsTheDateBelowARunningTotal() {
+        let source = "KB국민카드 승인\n8,900원 일시불\n11/30 09:10 누적1,234,560원\n이디야커피"
+        #expect(normalizedDate("2026-12-02", amount: 8900, source: source) == "2026-11-30")
+    }
+
+    @Test func replacesTodayWithLastYearsDateAcrossNewYear() {
+        let newYear = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 12))!
+        let out = FoundationModelsExtractionService.normalize(
+            PaymentExtraction(transactions: [
+                PaymentTransaction(date: "2027-01-01", amount: 12500, merchant: "스타벅스", category: "", items: []),
+            ]),
+            today: newYear,
+            ocrText: "신한카드 승인 12,500원 일시불 12/31 23:59 스타벅스"
+        )
+        #expect(out.transactions.first?.date == "2026-12-31")
+    }
+
     @Test(arguments: ["10/8 결제", "10.08", "10월 8일", "2026-10-08", "10 / 08"])
     func monthDayIsWritten(text: String) {
         #expect(FoundationModelsExtractionService.monthDayIsWritten("2026-10-08", in: text))

@@ -312,18 +312,10 @@ struct FoundationModelsExtractionService: ExtractionService {
             let listed = droppingNonSpendingItems(droppingExampleItems(named))
             var t = foldingRestatedItem(listed, sourceText: ocrText)
             if !dropDates, let ocrText {
-                let year = calendar.component(.year, from: today)
-                // With several payments, a line below one amount may hold the next payment's date.
-                let linesBelow = extraction.transactions.count == 1 ? 2 : 0
-                if t.date.trimmingCharacters(in: .whitespaces).isEmpty {
-                    t.date = sourceDate(amount: t.amount, sourceText: ocrText, year: year, linesBelow: linesBelow) ?? ""
-                } else if !monthDayIsWritten(t.date, in: ocrText),
-                          let written = sourceDate(
-                              amount: t.amount, sourceText: ocrText, year: year, linesBelow: linesBelow, anchoredOnly: true
-                          ) {
-                    // The model can answer the prompt's today instead of the date printed beside the amount.
-                    t.date = written
-                }
+                t.date = resolvedDate(
+                    t, sourceText: ocrText, transactionCount: extraction.transactions.count,
+                    today: today, calendar: calendar
+                )
             }
             if dropDates {
                 t.date = ""
