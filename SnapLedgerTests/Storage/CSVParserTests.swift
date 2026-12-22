@@ -92,4 +92,15 @@ struct CSVParserTests {
         #expect(!result.hasUnterminatedQuote)
         #expect(result.rows == [["a", "b,c"], ["d", "e\"f"]])
     }
+
+    @Test func splitsRowsOnCRLF() {
+        let rows = CSVParser.parse("날짜,금액\r\n2026-05-01,100\r\n")
+        #expect(rows == [["날짜", "금액"], ["2026-05-01", "100"]])
+    }
+
+    @Test func roundTripsCRLFInsideField() {
+        let field = "첫 줄\r\n둘째 줄"
+        let rows = CSVParser.parse("a,b\n\(CSVField.escape(field)),X\n")
+        #expect(rows == [["a", "b"], [field, "X"]])
+    }
 }
