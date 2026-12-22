@@ -77,4 +77,28 @@ struct CategoryPresetStoreTests {
         let fetched = try local.fetch(FetchDescriptor<AppSettings>()).first
         #expect(fetched?.categoryPresets == ["내 카테고리"])
     }
+
+    /// Two devices that each seeded the defaults leave two records per name after sync.
+    private func contextWithSyncedDuplicates() throws -> ModelContext {
+        let cloud = try cloudContext()
+        for _ in 0..<2 {
+            for (index, name) in ["식비", "카페", "교통"].enumerated() {
+                cloud.insert(CategoryPreset(name: name, sortOrder: index))
+            }
+        }
+        try cloud.save()
+        return cloud
+    }
+
+    @Test func currentNamesListsSyncedDuplicatesOnce() throws {
+        let cloud = try contextWithSyncedDuplicates()
+        #expect(try CategoryPresetStore().currentNames(in: cloud) == ["식비", "카페", "교통"])
+    }
+
+    @Test func reorderMovesEverySyncedDuplicate() throws {
+        let cloud = try contextWithSyncedDuplicates()
+        let store = CategoryPresetStore()
+        store.reorder(["카페", "교통", "식비"], in: cloud)
+        #expect(try store.currentNames(in: cloud) == ["카페", "교통", "식비"])
+    }
 }
