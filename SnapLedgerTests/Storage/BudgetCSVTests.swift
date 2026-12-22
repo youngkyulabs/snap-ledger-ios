@@ -11,7 +11,7 @@ struct BudgetCSVTests {
     }
 
     @Test func filenameUsesBudgetsPrefix() {
-        #expect(BudgetCSVWriter.filename(forMonthKey: "2026-06") == "budgets-2026-06.csv")
+        #expect(BudgetCSVWriter.filename(forMonthKey: 202_606) == "budgets-2026-06.csv")
     }
 
     @Test func writesBOMHeaderAndEscapedRows() throws {
@@ -19,7 +19,7 @@ struct BudgetCSVTests {
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let writer = BudgetCSVWriter(folder: folder)
-        try writer.replaceMonth(monthKey: "2026-06", rows: [
+        try writer.replaceMonth(monthKey: 202_606, rows: [
             BudgetCSVRow(category: "식비", limit: 300_000),
             BudgetCSVRow(category: "교통, \"버스\"", limit: 80_000),
         ])
@@ -39,11 +39,11 @@ struct BudgetCSVTests {
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let writer = BudgetCSVWriter(folder: folder)
-        try writer.replaceMonth(monthKey: "2026-06", rows: [BudgetCSVRow(category: "식비", limit: 1)])
+        try writer.replaceMonth(monthKey: 202_606, rows: [BudgetCSVRow(category: "식비", limit: 1)])
         let file = folder.appendingPathComponent("budgets-2026-06.csv")
         #expect(FileManager.default.fileExists(atPath: file.path))
 
-        try writer.replaceMonth(monthKey: "2026-06", rows: [])
+        try writer.replaceMonth(monthKey: 202_606, rows: [])
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 }

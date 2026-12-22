@@ -27,12 +27,12 @@ struct HistoryCalendarView: View {
         List {
             Section {
                 MonthNavigationRow(
-                    title: ledgerMonthLabel(displayedMonth),
-                    options: monthKeys.map { .init(key: $0, title: ledgerMonthLabel($0)) },
+                    title: MonthKey.label(displayedMonth),
+                    options: monthKeys.map { .init(key: $0, title: MonthKey.label($0)) },
                     canStepBackward: displayedMonth > (monthKeys.last ?? displayedMonth),
                     canStepForward: displayedMonth < (monthKeys.first ?? displayedMonth),
-                    stepBackward: { showMonth(CategoryBudgetStore.previousMonthKey(displayedMonth)) },
-                    stepForward: { showMonth(CategoryBudgetStore.nextMonthKey(displayedMonth)) },
+                    stepBackward: { showMonth(MonthKey.previous(displayedMonth)) },
+                    stepForward: { showMonth(MonthKey.next(displayedMonth)) },
                     select: showMonth
                 )
             }
@@ -46,7 +46,7 @@ struct HistoryCalendarView: View {
                 NavigationLink {
                     CSVFileView(
                         csvFilename: HistoryCalendar.csvFilename(monthKey: displayedMonth),
-                        monthTitle: ledgerMonthLabel(displayedMonth)
+                        monthTitle: MonthKey.label(displayedMonth)
                     )
                 } label: {
                     Image(systemName: "doc.text")
@@ -85,7 +85,7 @@ struct HistoryCalendarView: View {
             .padding(.vertical, 4)
         } header: {
             HStack {
-                Text("\(ledgerMonthLabel(displayedMonth)) 합계")
+                Text("\(MonthKey.label(displayedMonth)) 합계")
                 Spacer()
                 Text("\(totals.values.reduce(0, +).formatted(.number))원")
                     .monospacedDigit()

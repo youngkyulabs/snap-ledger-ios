@@ -79,7 +79,7 @@ struct SampleDataParsingTests {
         let entries = expenses.map {
             SavedEntry(date: $0.date, amount: $0.amount, merchant: $0.merchant,
                        category: $0.category, note: $0.note,
-                       csvFile: CSVWriter.filename(forMonthKey: ReconciliationStore.monthString(from: month)))
+                       csvFile: CSVWriter.filename(forMonthKey: month))
         }
         let draft = SampleDataParsing.parseReconciliationDraft(SampleDataFixtures.reconciliationHero)
         let summary = draft.summary(entries: entries, month: month)

@@ -32,16 +32,6 @@ struct ReconciliationSummaryInput {
 
 struct ReconciliationSummary: Equatable {
     let month: Int
-    let openingBalanceTotal: Int
-    let closingBalanceTotal: Int
-    let interestTotal: Int
-    let salaryAmount: Int
-    let creditCardAmount: Int
-    /// Prior month's card bills paid out of this month's accounts.
-    let previousCardAmount: Int
-    let savingsAmount: Int
-    let adjustmentNetAmount: Int
-    let recordedExpenseAmount: Int
     let actualSpending: Int
     let recordedSpending: Int
     let difference: Int
@@ -58,7 +48,7 @@ struct ReconciliationSummary: Equatable {
         calendar: Calendar = .current
     ) -> ReconciliationSummary {
         let monthEntries = entries.filter {
-            CategoryBudgetStore.monthKey(from: $0.date, calendar: calendar) == targetMonth
+            MonthKey.of($0.date, calendar: calendar) == targetMonth
         }
         let monthBalances = input.balances.current(for: targetMonth)
         let monthAdjustments = input.adjustments.current(for: targetMonth)
@@ -83,11 +73,10 @@ struct ReconciliationSummary: Equatable {
                 return partial - adjustment.amount
             }
         }
-        let recordedExpense = monthEntries.reduce(0) { $0 + $1.amount }
+        let recorded = monthEntries.reduce(0) { $0 + $1.amount }
         // Calculate actual spending (excluding savings)
         // The prior month's bill lowered the closing balance without being spending of this month.
         let actual = opening + salary + interest + adjustmentNet + card - closing - savings - previousCard
-        let recorded = recordedExpense
         let hasData = monthReconciliation != nil || !monthBalances.isEmpty
             || !monthAdjustments.isEmpty || !monthSavings.isEmpty || !monthCards.isEmpty
             || !monthIncomes.isEmpty
@@ -97,15 +86,6 @@ struct ReconciliationSummary: Equatable {
 
         return ReconciliationSummary(
             month: targetMonth,
-            openingBalanceTotal: opening,
-            closingBalanceTotal: closing,
-            interestTotal: interest,
-            salaryAmount: salary,
-            creditCardAmount: card,
-            previousCardAmount: previousCard,
-            savingsAmount: savings,
-            adjustmentNetAmount: adjustmentNet,
-            recordedExpenseAmount: recordedExpense,
             actualSpending: actual,
             recordedSpending: recorded,
             difference: actual - recorded,
@@ -136,7 +116,7 @@ struct ReconciliationVerdict: Equatable {
 
 extension ReconciliationSummary {
     static func periodStatus(month: Int, today: Date, calendar: Calendar = .current) -> ReconciliationPeriodStatus {
-        let currentMonth = CategoryBudgetStore.monthKey(from: today, calendar: calendar)
+        let currentMonth = MonthKey.of(today, calendar: calendar)
         return month >= currentMonth ? .inProgress : .closed
     }
 

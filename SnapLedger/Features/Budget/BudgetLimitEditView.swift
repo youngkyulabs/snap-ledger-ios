@@ -37,7 +37,7 @@ struct BudgetLimitEditView: View {
                     }
                 }
             } header: {
-                Text("\(ledgerMonthLabel(month)) 한도").textCase(nil)
+                Text("\(MonthKey.label(month)) 한도").textCase(nil)
             } footer: {
                 if isForwardMonth {
                     Text("이 달부터 적용되고, 이후 달에도 자동으로 반복돼요. 비워두면 한도가 없어요.")

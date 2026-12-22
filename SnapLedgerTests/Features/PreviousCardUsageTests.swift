@@ -43,7 +43,6 @@ struct PreviousCardUsageTests {
             closing: 500_000,
             cards: [(amount: 300_000, previous: 200_000)]
         )
-        #expect(result.previousCardAmount == 200_000)
         #expect(result.actualSpending == 600_000)
     }
 
@@ -107,7 +106,6 @@ struct PreviousCardUsageTests {
             closing: 500_000,
             cards: [(amount: 300_000, previous: 0)]
         )
-        #expect(result.previousCardAmount == 0)
         #expect(result.actualSpending == 800_000)
     }
 

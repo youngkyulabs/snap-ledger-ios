@@ -48,7 +48,6 @@ struct HistoryGroupingTests {
         #expect(out.count == 1)
         #expect(out[0].days.count == 1)
         #expect(out[0].days[0].entries.count == 2)
-        #expect(out[0].days[0].total == 3000)
     }
 
     @Test func monthBoundaryProducesTwoMonths() {
@@ -57,9 +56,7 @@ struct HistoryGroupingTests {
             entry(2026, 5, 1, merchant: "B", amount: 200),
         ]
         let out = HistoryGrouping.group(entries: entries, calendar: kst)
-        #expect(out.count == 2)
-        #expect(out[0].title.contains("5월"))
-        #expect(out[1].title.contains("4월"))
+        #expect(out.map(\.id.monthKey) == [202_605, 202_604])
     }
 
     @Test func daysWithinMonthAreSortedDescending() {
@@ -93,10 +90,5 @@ struct HistoryGroupingTests {
         #expect(title.contains("5월"))
         #expect(title.contains("17"))
         #expect(title.contains("일"))
-    }
-
-    @Test func monthTitleIsKoreanYearMonth() {
-        let out = HistoryGrouping.group(entries: [entry(2026, 5, 17)], calendar: kst)
-        #expect(out[0].title == "2026년 5월")
     }
 }

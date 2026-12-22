@@ -13,12 +13,10 @@ enum StatisticsAggregation {
 
     struct MonthlyStats: Identifiable, Equatable {
         let id: DateComponents
-        let title: String
         let shortTitle: String
         let total: Int
         let entryCount: Int
         let slices: [CategorySlice]
-        let csvFilename: String
     }
 
     struct TrendPoint: Identifiable, Equatable {
@@ -46,12 +44,6 @@ enum StatisticsAggregation {
     ) -> [MonthlyStats] {
         guard !entries.isEmpty else { return [] }
 
-        let monthFormatter = DateFormatter()
-        monthFormatter.calendar = calendar
-        monthFormatter.locale = locale
-        monthFormatter.timeZone = calendar.timeZone
-        monthFormatter.dateFormat = "yyyy년 M월"
-
         let shortFormatter = DateFormatter()
         shortFormatter.calendar = calendar
         shortFormatter.locale = locale
@@ -72,20 +64,14 @@ enum StatisticsAggregation {
             let monthDate = calendar.date(from: monthKey) ?? Date()
             return MonthlyStats(
                 id: monthKey,
-                title: monthFormatter.string(from: monthDate),
                 shortTitle: shortFormatter.string(from: monthDate),
                 total: total,
                 entryCount: items.count,
-                slices: slices(for: items, monthTotal: total),
-                csvFilename: "expenses-\((monthKey.year ?? 0).zeroPadded(4))-\((monthKey.month ?? 0).zeroPadded(2)).csv"
+                slices: slices(for: items, monthTotal: total)
             )
         }
 
-        return stats.sorted { lhs, rhs in
-            let l = (lhs.id.year ?? 0) * 100 + (lhs.id.month ?? 0)
-            let r = (rhs.id.year ?? 0) * 100 + (rhs.id.month ?? 0)
-            return l > r
-        }
+        return stats.sorted { $0.id.monthKey > $1.id.monthKey }
     }
 
     /// Newest month of the trend window for a selected month.
@@ -93,7 +79,7 @@ enum StatisticsAggregation {
     /// otherwise so that the month right after it stays visible for context.
     static func trendAnchorKey(selected: Int, current: Int) -> Int {
         guard selected < current else { return current }
-        return CategoryBudgetStore.nextMonthKey(selected)
+        return MonthKey.next(selected)
     }
 
     static func trend(
@@ -174,7 +160,7 @@ enum StatisticsAggregation {
         for offset in stride(from: limit - 1, through: 0, by: -1) {
             guard let d = calendar.date(byAdding: .month, value: -offset, to: refMonthStart) else { continue }
             let comps = calendar.dateComponents([.year, .month], from: d)
-            let lookupKey = (comps.year ?? 0) * 100 + (comps.month ?? 0)
+            let lookupKey = comps.monthKey
             slots.append((lookupKey, d))
         }
         return slots
@@ -185,7 +171,7 @@ enum StatisticsAggregation {
     private static func monthsByLookupKey(_ months: [MonthlyStats]) -> [Int: MonthlyStats] {
         var monthsByKey: [Int: MonthlyStats] = [:]
         for stats in months {
-            let key = (stats.id.year ?? 0) * 100 + (stats.id.month ?? 0)
+            let key = stats.id.monthKey
             monthsByKey[key] = stats
         }
         return monthsByKey
@@ -226,7 +212,7 @@ enum StatisticsAggregation {
         calendar: Calendar = .current
     ) -> [SavedEntry] {
         entries.filter {
-            CategoryBudgetStore.monthKey(from: $0.date, calendar: calendar) == monthKey
+            MonthKey.of($0.date, calendar: calendar) == monthKey
                 && displayCategory(for: $0.category) == category
         }
     }

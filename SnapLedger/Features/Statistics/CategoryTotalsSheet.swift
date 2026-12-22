@@ -12,7 +12,7 @@ struct CategoryTotalsSheet: View {
 
     private var stats: StatisticsAggregation.MonthlyStats? {
         StatisticsAggregation.aggregate(entries: entries)
-            .first { ($0.id.year ?? 0) * 100 + ($0.id.month ?? 0) == month }
+            .first { $0.id.monthKey == month }
     }
 
     var body: some View {
@@ -34,7 +34,7 @@ struct CategoryTotalsSheet: View {
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
             .navigationTitle("카테고리별 합계")
-            .navigationSubtitle("\(ledgerMonthLabel(month)) 합계 \((stats?.total ?? 0).formatted(.number))원")
+            .navigationSubtitle("\(MonthKey.label(month)) 합계 \((stats?.total ?? 0).formatted(.number))원")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

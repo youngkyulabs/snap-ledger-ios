@@ -65,7 +65,7 @@ struct TrendWindowAnchorTests {
         let trend = StatisticsAggregation.trend(
             months: stats,
             limit: 6,
-            referenceDate: CategoryBudgetStore.date(from: anchorKey, calendar: kst),
+            referenceDate: MonthKey.start(of: anchorKey, calendar: kst),
             calendar: kst,
             trimLeadingZeros: false
         )

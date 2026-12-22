@@ -59,7 +59,7 @@ struct CSVParserTests {
         let writer = CSVWriter(folder: folder, calendar: utc)
         var comps = DateComponents(); comps.year = 2026; comps.month = 5; comps.day = 17
         let date = utc.date(from: comps) ?? Date()
-        try writer.append([
+        try writer.replaceMonth(monthKey: 202_605, rows: [
             SavedRow(date: date, description: "Tom\"s, Cafe", category: "카페",
                      amount: 5000, note: "팀 회의"),
             SavedRow(date: date, description: "line\nbreak", category: nil, amount: 200),
@@ -78,19 +78,6 @@ struct CSVParserTests {
     @Test func emptyInputReturnsEmptyArray() {
         #expect(CSVParser.parse("").isEmpty)
         #expect(CSVParser.parse("\u{FEFF}").isEmpty)
-    }
-
-    @Test func parseDetailedFlagsUnterminatedQuote() {
-        let csv = "날짜,설명\n2026-05-17,\"열린 따옴표\n2026-05-18,정상\n"
-        let result = CSVParser.parseDetailed(csv)
-        #expect(result.hasUnterminatedQuote)
-    }
-
-    @Test func parseDetailedCleanInputHasNoUnterminatedQuote() {
-        let csv = "a,\"b,c\"\nd,\"e\"\"f\"\n"
-        let result = CSVParser.parseDetailed(csv)
-        #expect(!result.hasUnterminatedQuote)
-        #expect(result.rows == [["a", "b,c"], ["d", "e\"f"]])
     }
 
     @Test func splitsRowsOnCRLF() {

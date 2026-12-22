@@ -1,8 +1,5 @@
 import Foundation
-import OSLog
 import SwiftData
-
-private let log = Logger(subsystem: "com.youngkyu.snapledger", category: "reconciliation")
 
 @MainActor
 struct ReconciliationStore {
@@ -24,7 +21,7 @@ struct ReconciliationStore {
 
     /// Prefills draft state using previous month balances and items, which keep their ids.
     private func carryForwardDraft(for month: Int, in context: ModelContext) throws -> ReconciliationDraft {
-        let previous = try summaryInput(for: Self.previousMonthKey(month), in: context)
+        let previous = try summaryInput(for: MonthKey.previous(month), in: context)
         return ReconciliationDraft(
             incomes: previous.incomeItems.map(\.draft),
             // Last month's usage becomes this month's expected bill; the user corrects it if it differs.
@@ -136,20 +133,10 @@ struct ReconciliationStore {
 
     /// Best-effort export of reconciliation and budget CSV.
     private func exportBestEffort(month: Int, in context: ModelContext) -> Bool {
-        let key = Self.monthString(from: month)
-        do {
-            try CSVFolderAccess.withFolder(in: context) { folderURL in
-                let sync = SyncCoordinator()
-                try sync.exportReconciliationMonths([key], folderURL: folderURL, in: context)
-                try sync.exportBudgetMonths([key], folderURL: folderURL, in: context)
-            }
-            return true
-        } catch CSVFolderAccess.AccessError.noCSVFolder {
-            // Skip silently if no folder is configured
-            return false
-        } catch {
-            log.error("정산 CSV export(best-effort) failed: \(String(describing: error))")
-            return false
+        CSVFolderAccess.exportBestEffort(in: context) { folderURL in
+            let sync = SyncCoordinator()
+            try sync.exportReconciliationMonths([month], folderURL: folderURL, in: context)
+            try sync.exportBudgetMonths([month], folderURL: folderURL, in: context)
         }
     }
 
@@ -233,16 +220,5 @@ struct ReconciliationStore {
         _: Row.Type, for month: Int, in context: ModelContext
     ) throws -> [any PersistentModel] {
         try context.fetch(FetchDescriptor<Row>()).filter { $0.monthKey == month }
-    }
-
-    static func monthString(from key: Int) -> String {
-        "\((key / 100).zeroPadded(4))-\((key % 100).zeroPadded(2))"
-    }
-
-    static func previousMonthKey(_ key: Int) -> Int {
-        let year = key / 100
-        let month = key % 100
-        if month == 1 { return (year - 1) * 100 + 12 }
-        return year * 100 + month - 1
     }
 }

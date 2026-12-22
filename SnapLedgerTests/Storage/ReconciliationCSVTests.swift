@@ -11,7 +11,7 @@ struct ReconciliationCSVTests {
     }
 
     @Test func filenameUsesReconciliationsPrefix() {
-        #expect(ReconciliationCSVWriter.filename(forMonthKey: "2026-06") == "reconciliations-2026-06.csv")
+        #expect(ReconciliationCSVWriter.filename(forMonthKey: 202_606) == "reconciliations-2026-06.csv")
     }
 
     @Test func writesBOMHeaderAndEscapedRows() throws {
@@ -19,7 +19,7 @@ struct ReconciliationCSVTests {
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let writer = ReconciliationCSVWriter(folder: folder)
-        try writer.replaceMonth(monthKey: "2026-06", rows: [
+        try writer.replaceMonth(monthKey: 202_606, rows: [
             ReconciliationCSVRow(kind: .income, title: "월급", amount: 3_000_000),
             ReconciliationCSVRow(kind: .openingBalance, account: "입출금", amount: 1_000_000),
             ReconciliationCSVRow(
@@ -65,7 +65,7 @@ struct ReconciliationCSVTests {
         ]
 
         let writer = ReconciliationCSVWriter(folder: folder)
-        try writer.replaceMonth(monthKey: "2026-06", rows: rows)
+        try writer.replaceMonth(monthKey: 202_606, rows: rows)
 
         let content = try String(
             contentsOf: folder.appendingPathComponent("reconciliations-2026-06.csv"),

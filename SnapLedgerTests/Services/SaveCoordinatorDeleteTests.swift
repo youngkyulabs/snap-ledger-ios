@@ -52,34 +52,6 @@ struct SaveCoordinatorDeleteTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
-    @Test func deleteWithOriginalDateRewritesBothMonthsWhenDateMutated() throws {
-        let ctx = try makeContext()
-        let folder = try makeTempFolderWithBookmark(in: ctx)
-
-        let a = ParsedEntry(date: date(2026, 5, 17), amount: 5000, merchant: "Old", category: nil)
-        let b = ParsedEntry(date: date(2026, 6, 1), amount: 1000, merchant: "Jun", category: nil)
-        ctx.insert(a); ctx.insert(b)
-        try ctx.save()
-
-        let coord = SaveCoordinator(categoryLearner: CategoryLearner())
-        try coord.save(a, in: ctx)
-        try coord.save(b, in: ctx)
-
-        let saved = try #require(try ctx.fetch(FetchDescriptor<SavedEntry>()).first { $0.merchant == "Old" })
-        let originalDate = saved.date
-        saved.date = date(2026, 6, 1) // simulate in-flight edit before delete
-
-        try coord.delete(saved, originalDate: originalDate, in: ctx)
-
-        let mayFile = folder.appendingPathComponent("expenses-2026-05.csv")
-        let junFile = folder.appendingPathComponent("expenses-2026-06.csv")
-
-        #expect(!FileManager.default.fileExists(atPath: mayFile.path))
-        let jun = try String(contentsOf: junFile, encoding: .utf8)
-        #expect(!jun.contains("Old"))
-        #expect(jun.contains("2026-06-01,Jun,,1000"))
-    }
-
     // Best-effort CSV export failure does not roll back database delete.
     @Test func deleteSucceedsWhenCSVWriteFails() throws {
         let ctx = try makeContext()

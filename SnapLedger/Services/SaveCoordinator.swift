@@ -22,7 +22,7 @@ struct SaveCoordinator {
         _ entry: ParsedEntry,
         in context: ModelContext
     ) throws {
-        let monthKey = CSVWriter.monthKey(for: entry.date)
+        let monthKey = MonthKey.of(entry.date)
         let saved = SavedEntry(
             date: entry.date,
             amount: entry.amount,
@@ -51,8 +51,8 @@ struct SaveCoordinator {
         in context: ModelContext
     ) throws {
         // Month keys affected by date change
-        let oldKey = CSVWriter.monthKey(for: entry.date)
-        let newKey = CSVWriter.monthKey(for: edit.date)
+        let oldKey = MonthKey.of(entry.date)
+        let newKey = MonthKey.of(edit.date)
         let affectedKeys = Array(Set([oldKey, newKey]))
         let previous = SavedEntryEdit(
             date: entry.date,
@@ -76,18 +76,15 @@ struct SaveCoordinator {
 
     func delete(
         _ entry: SavedEntry,
-        originalDate: Date? = nil,
         in context: ModelContext
     ) throws {
-        let currentKey = CSVWriter.monthKey(for: entry.date)
-        let oldKey = CSVWriter.monthKey(for: originalDate ?? entry.date)
-        let affectedKeys = Array(Set([oldKey, currentKey]))
+        let monthKey = MonthKey.of(entry.date)
 
         context.delete(entry)
         // SwiftData cannot unstage a single delete, so a failed delete rolls back the whole context.
         try saveOrUndo(context) { context.rollback() }
 
-        exportEntryBestEffort(monthKeys: affectedKeys, in: context)
+        exportEntryBestEffort(monthKeys: [monthKey], in: context)
     }
 
     /// Persists new display ordering among saved entries.
@@ -96,7 +93,7 @@ struct SaveCoordinator {
         in context: ModelContext
     ) throws {
         guard entries.count > 1 else { return }
-        let monthKeys = Array(Set(entries.map { CSVWriter.monthKey(for: $0.date) }))
+        let monthKeys = Array(Set(entries.map { MonthKey.of($0.date) }))
         let previousStamps = entries.map(\.savedAt)
         let stamps = EntryReorder.descendingTimestamps(from: previousStamps)
         for (entry, stamp) in zip(entries, stamps) {
@@ -130,17 +127,10 @@ struct SaveCoordinator {
     }
 
     /// Rewrites CSV files for affected months best-effort.
-    private func exportEntryBestEffort(monthKeys: [String], in context: ModelContext) {
-        guard !monthKeys.isEmpty else { return }
-        do {
-            try CSVFolderAccess.withFolder(in: context) { folderURL in
-                try sync.exportMonths(monthKeys, folderURL: folderURL, in: context)
-                try sync.exportBudgetMonths(monthKeys, folderURL: folderURL, in: context)
-            }
-        } catch CSVFolderAccess.AccessError.noCSVFolder {
-            // Skip silently if no folder is configured
-        } catch {
-            log.error("CSV export(best-effort) failed: \(String(describing: error))")
+    private func exportEntryBestEffort(monthKeys: [Int], in context: ModelContext) {
+        CSVFolderAccess.exportBestEffort(in: context) { folderURL in
+            try sync.exportMonths(monthKeys, folderURL: folderURL, in: context)
+            try sync.exportBudgetMonths(monthKeys, folderURL: folderURL, in: context)
         }
     }
 

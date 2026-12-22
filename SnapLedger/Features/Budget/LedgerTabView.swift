@@ -28,14 +28,14 @@ struct LedgerTabView: View {
         }
     }
 
-    private var currentMonthKey: Int { CategoryBudgetStore.monthKey(from: Date()) }
+    private var currentMonthKey: Int { MonthKey.of(Date()) }
     private var effectiveMonthKey: Int { selectedMonthKey ?? currentMonthKey }
 
     private var availableMonthKeys: [Int] {
         var keys: Set<Int> = [currentMonthKey]
         let calendar = Calendar.current
         for entry in entries {
-            keys.insert(CategoryBudgetStore.monthKey(from: entry.date, calendar: calendar))
+            keys.insert(MonthKey.of(entry.date, calendar: calendar))
         }
         for budget in budgets where budget.monthlyLimit > 0 { keys.insert(budget.effectiveFrom) }
         // A month may hold reconciliation data without any saved entry or limit.
@@ -48,7 +48,7 @@ struct LedgerTabView: View {
     private var hasRecords: Bool {
         let calendar = Calendar.current
         let hasEntries = entries.contains {
-            CategoryBudgetStore.monthKey(from: $0.date, calendar: calendar) == effectiveMonthKey
+            MonthKey.of($0.date, calendar: calendar) == effectiveMonthKey
         }
         return hasEntries || reconciliations.contains { $0.monthKey == effectiveMonthKey }
     }
@@ -125,12 +125,12 @@ struct LedgerTabView: View {
     private var monthPickerSection: some View {
         Section {
             MonthNavigationRow(
-                title: ledgerMonthLabel(effectiveMonthKey),
-                options: availableMonthKeys.map { .init(key: $0, title: ledgerMonthLabel($0)) },
+                title: MonthKey.label(effectiveMonthKey),
+                options: availableMonthKeys.map { .init(key: $0, title: MonthKey.label($0)) },
                 canStepBackward: effectiveMonthKey > (availableMonthKeys.min() ?? currentMonthKey),
                 canStepForward: effectiveMonthKey < currentMonthKey,
-                stepBackward: { selectedMonthKey = CategoryBudgetStore.previousMonthKey(effectiveMonthKey) },
-                stepForward: { selectedMonthKey = CategoryBudgetStore.nextMonthKey(effectiveMonthKey) },
+                stepBackward: { selectedMonthKey = MonthKey.previous(effectiveMonthKey) },
+                stepForward: { selectedMonthKey = MonthKey.next(effectiveMonthKey) },
                 select: { selectedMonthKey = $0 }
             )
         }

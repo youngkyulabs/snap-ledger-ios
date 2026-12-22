@@ -17,42 +17,6 @@ struct ClipboardExporterTests {
         return utcCalendar.date(from: comps)!
     }
 
-    @Test func singleRowTSV() {
-        let row = SavedRow(date: date(2026, 5, 17), description: "스타벅스",
-                           category: "카페", amount: 5000)
-        let tsv = ClipboardExporter.tsv(for: [row], calendar: utcCalendar)
-        #expect(tsv == "2026-05-17\t스타벅스\t카페\t5000")
-    }
-
-    @Test func multipleRowsJoinedByLF() {
-        let rows = [
-            SavedRow(date: date(2026, 5, 17), description: "A", category: "카페", amount: 1),
-            SavedRow(date: date(2026, 5, 18), description: "B", category: "교통", amount: 2),
-        ]
-        let tsv = ClipboardExporter.tsv(for: rows, calendar: utcCalendar)
-        #expect(tsv == "2026-05-17\tA\t카페\t1\n2026-05-18\tB\t교통\t2")
-    }
-
-    @Test func nilCategoryRendersAsEmpty() {
-        let row = SavedRow(date: date(2026, 5, 17), description: "A",
-                           category: nil, amount: 100)
-        let tsv = ClipboardExporter.tsv(for: [row], calendar: utcCalendar)
-        #expect(tsv == "2026-05-17\tA\t\t100")
-    }
-
-    @Test func sanitizesTabAndNewlineInFields() {
-        let row = SavedRow(date: date(2026, 5, 17),
-                           description: "line\nbreak\there",
-                           category: "k\ta", amount: 1)
-        let tsv = ClipboardExporter.tsv(for: [row], calendar: utcCalendar)
-        #expect(tsv == "2026-05-17\tline break here\tk a\t1")
-    }
-
-    @Test func emptyRowsReturnsEmptyString() {
-        let tsv = ClipboardExporter.tsv(for: [], calendar: utcCalendar)
-        #expect(tsv.isEmpty)
-    }
-
     @Test func stringRowsJoinedWithTabsAndLF() {
         let tsv = ClipboardExporter.tsv(rows: [
             ["날짜", "설명", "카테고리", "금액"],

@@ -21,11 +21,8 @@ struct SavedEntryEditorView: View {
     @State private var showDeleteConfirm = false
     @FocusState private var focusedField: Field?
 
-    private let originalDate: Date
-
     init(entry: SavedEntry) {
         self.entry = entry
-        self.originalDate = entry.date
         self._date = State(initialValue: entry.date)
         self._merchant = State(initialValue: entry.merchant)
         self._amount = State(initialValue: entry.amount)
@@ -249,7 +246,7 @@ struct SavedEntryEditorView: View {
     private func performDelete() {
         do {
             try SaveCoordinator(categoryLearner: CategoryLearner())
-                .delete(entry, originalDate: originalDate, in: modelContext)
+                .delete(entry, in: modelContext)
             dismiss()
         } catch {
             saveError = (error as? any LocalizedError)?.errorDescription

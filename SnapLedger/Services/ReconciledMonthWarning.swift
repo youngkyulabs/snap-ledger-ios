@@ -10,7 +10,7 @@ enum ReconciledMonthWarning {
         summary: ReconciliationSummary,
         calendar: Calendar = .current
     ) -> Bool {
-        let month = CategoryBudgetStore.monthKey(from: entryDate, calendar: calendar)
+        let month = MonthKey.of(entryDate, calendar: calendar)
         guard month == summary.month else { return false }
         let status = ReconciliationSummary.periodStatus(month: month, today: today, calendar: calendar)
         guard status == .closed else { return false }
@@ -33,11 +33,11 @@ enum ReconciledMonthGuard {
         today: Date = .now,
         calendar: Calendar = .current
     ) -> String? {
-        let month = CategoryBudgetStore.monthKey(from: date, calendar: calendar)
+        let month = MonthKey.of(date, calendar: calendar)
         // Only a closed month can already be reconciled; skip the fetches for every other month.
         let status = ReconciliationSummary.periodStatus(month: month, today: today, calendar: calendar)
         guard status == .closed else { return nil }
-        let monthStart = CategoryBudgetStore.date(from: month, calendar: calendar)
+        let monthStart = MonthKey.start(of: month, calendar: calendar)
         guard let monthEnd = calendar.date(byAdding: .month, value: 1, to: monthStart) else { return nil }
         let entryDescriptor = FetchDescriptor<SavedEntry>(
             predicate: #Predicate { $0.date >= monthStart && $0.date < monthEnd }

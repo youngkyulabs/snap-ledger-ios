@@ -133,7 +133,6 @@ struct ReconciliationSummaryTests {
             calendar: kst
         )
 
-        #expect(summary.adjustmentNetAmount == -400_000)
         #expect(summary.actualSpending == 400_000)
         #expect(summary.recordedSpending == 400_000)
         #expect(summary.difference == 0)
@@ -175,7 +174,6 @@ struct ReconciliationSummaryTests {
         )
 
         // Savings deducted from actual spending.
-        #expect(summary.adjustmentNetAmount == 100_000)
         #expect(summary.actualSpending == 800_000)
         #expect(summary.recordedSpending == 300_000)
         #expect(summary.difference == 500_000)
@@ -216,11 +214,10 @@ struct ReconciliationSummaryTests {
             calendar: kst
         )
 
-        #expect(summary.recordedExpenseAmount == 2_000)
         // Recorded spending contains only expense entries; savings deducted from actual.
         #expect(summary.recordedSpending == 2_000)
-        #expect(summary.openingBalanceTotal == 10)
-        #expect(summary.adjustmentNetAmount == 100)
+        // 10 opening + 100 deposit - 10 closing - 3,000 savings; May's rows add nothing.
+        #expect(summary.actualSpending == -2_900)
     }
 
     @Test func periodStatusTreatsCurrentAndFutureMonthsAsInProgress() {
@@ -320,23 +317,6 @@ struct ReconciliationSummaryTests {
         #expect(recordedHeavy.detail == "기록한 돈이 더 커요")
     }
 
-    @Test func sumsCardItems() {
-        let summary = ReconciliationSummary.compute(
-            entries: [],
-            input: ReconciliationSummaryInput(
-                reconciliation: MonthlyReconciliation(monthKey: 202_606),
-                cardItems: [
-                    CardUsageItem(monthKey: 202_606, title: "신한", amount: 300_000),
-                    CardUsageItem(monthKey: 202_606, title: "현대", amount: 200_000),
-                ]
-            ),
-            targetMonth: 202_606,
-            calendar: kst
-        )
-
-        #expect(summary.creditCardAmount == 500_000)
-    }
-
     @Test func cardItemsContributeToActualSpending() {
         let summary = ReconciliationSummary.compute(
             entries: [],
@@ -369,7 +349,6 @@ struct ReconciliationSummaryTests {
             calendar: kst
         )
 
-        #expect(summary.savingsAmount == 500_000)
         // Savings deducted from actual spending.
         #expect(summary.recordedSpending == 0)
         #expect(summary.actualSpending == -500_000)
@@ -391,7 +370,6 @@ struct ReconciliationSummaryTests {
         )
 
         // Income is included in actual spending.
-        #expect(summary.salaryAmount == 3_500_000)
         #expect(summary.actualSpending == 3_500_000)
         #expect(summary.hasReconciliationData == true)
     }

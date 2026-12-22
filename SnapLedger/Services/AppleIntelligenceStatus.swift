@@ -57,18 +57,9 @@ enum AppleIntelligenceStatus: Equatable, CaseIterable {
         }
     }
 
-    /// Status badge text.
+    /// Onboarding badge text: the status, or how to turn Apple Intelligence on.
     var badgeLabel: String {
-        switch self {
-        case .available:
-            return "Apple Intelligence가 켜져 있어요"
-        case .appleIntelligenceOff:
-            return "설정 → Apple Intelligence 및 Siri에서 켜 주세요"
-        case .deviceNotEligible:
-            return "이 기기에서는 지원되지 않아요"
-        case .modelNotReady:
-            return "Apple Intelligence가 준비 중이에요"
-        }
+        self == .appleIntelligenceOff ? "설정 → Apple Intelligence 및 Siri에서 켜 주세요" : shortLabel
     }
 
     /// Review screen banner text.
