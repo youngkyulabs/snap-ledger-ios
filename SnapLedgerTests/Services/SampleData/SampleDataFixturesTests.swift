@@ -32,7 +32,7 @@ struct SampleDataFixturesTests {
     }
 
     @Test func monthKeyRollsOverToPreviousYearInJanuary() {
-        let january = SampleDataParsing.parseDate("2026-01-15") ?? Date()
+        let january = PendingProcessor.parseDate("2026-01-15") ?? Date()
         #expect(SampleMonths.key(monthsFromNow: 0, now: january) == 202601)
         #expect(SampleMonths.key(monthsFromNow: -1, now: january) == 202512)
     }

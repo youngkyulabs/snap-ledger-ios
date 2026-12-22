@@ -87,4 +87,28 @@ struct PendingProcessorCategoryTests {
         let parsed = try ctx.fetch(FetchDescriptor<ParsedEntry>())
         #expect(parsed.first?.category == "기타")
     }
+
+    /// Confirming "이마트 - 우유" teaches that name, so the item's own name is looked up before the merchant's.
+    @Test func receiptItemsUseTheirOwnLearnedCategoryBeforeTheMerchants() throws {
+        let ctx = ModelContext(try makeContainer())
+        try CategoryLearner().learn(merchant: "이마트 - 우유", category: "식비", in: ctx)
+        try CategoryLearner().learn(merchant: "이마트", category: "생활", in: ctx)
+        let receipt = EnrichedTransaction(
+            base: PaymentTransaction(
+                date: "2026-05-17", amount: 5000, merchant: "이마트", category: "기타",
+                items: [PaymentLineItem(name: "우유", amount: 3000), PaymentLineItem(name: "세제", amount: 2000)]
+            ),
+            merchantCandidates: [], amountCandidates: []
+        )
+        let processor = PendingProcessor(
+            inboxURL: try makeInbox(),
+            ocrService: StubOCRService(),
+            extractionService: StubExtractionService(result: PaymentExtraction(transactions: [])),
+            categoryLearner: CategoryLearner()
+        )
+
+        let entries = processor.makeEntries(from: [receipt], sourceFilename: "r.jpg", in: ctx)
+
+        #expect(entries.map(\.category) == ["식비", "생활"])
+    }
 }

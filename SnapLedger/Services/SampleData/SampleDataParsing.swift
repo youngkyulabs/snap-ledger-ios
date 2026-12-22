@@ -12,21 +12,6 @@ struct ExpenseSeed: Equatable {
 
 /// Pure parser converting sample CSV text to seed DTOs.
 enum SampleDataParsing {
-    /// Parses yyyy-MM-dd into noon Date in current calendar.
-    static func parseDate(_ raw: String) -> Date? {
-        let parts = raw.split(separator: "-")
-        guard parts.count == 3,
-              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else {
-            return nil
-        }
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = day
-        components.hour = 12
-        return Calendar.current.date(from: components)
-    }
-
     /// Parses expense CSV text into ExpenseSeed array.
     static func parseExpenses(_ csv: String) -> [ExpenseSeed] {
         let rows = CSVParser.parse(csv)
@@ -34,7 +19,7 @@ enum SampleDataParsing {
         var seeds: [ExpenseSeed] = []
         for row in rows.dropFirst() {
             guard row.count >= 4,
-                  let date = parseDate(row[0].trimmingCharacters(in: .whitespaces)),
+                  let date = PendingProcessor.parseDate(row[0]),
                   let amount = Int(row[3].replacingOccurrences(of: ",", with: "")) else {
                 continue
             }
