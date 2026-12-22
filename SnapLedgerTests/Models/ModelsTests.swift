@@ -45,8 +45,7 @@ struct ModelsTests {
             date: Date(timeIntervalSince1970: 1_700_000_000),
             amount: 5000,
             merchant: "스타벅스",
-            category: "카페",
-            confidence: 0.92
+            category: "카페"
         )
         ctx.insert(entry)
         try ctx.save()
@@ -55,7 +54,6 @@ struct ModelsTests {
         #expect(fetched.count == 1)
         #expect(fetched.first?.merchant == "스타벅스")
         #expect(fetched.first?.amount == 5000)
-        #expect(fetched.first?.confidence == 0.92)
         #expect(fetched.first?.status == .pending)
     }
 

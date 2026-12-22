@@ -22,15 +22,6 @@ enum CSVFolderAccess {
         }
     }
 
-    static func fetchOrCreateSettings(in context: ModelContext) throws -> AppSettings {
-        let existing = try context.fetch(FetchDescriptor<AppSettings>())
-        if let first = existing.first { return first }
-        let new = AppSettings()
-        context.insert(new)
-        try context.save()
-        return new
-    }
-
     static func withFolder<T>(
         in context: ModelContext,
         _ body: (URL) throws -> T
@@ -74,7 +65,7 @@ enum CSVFolderAccess {
     }
 
     private static func resolveFolder(in context: ModelContext) throws -> ResolvedFolder {
-        let settings = try fetchOrCreateSettings(in: context)
+        let settings = try AppSettings.fetchOrCreate(in: context)
         guard let bookmark = settings.csvFolderBookmark else {
             throw AccessError.noCSVFolder
         }

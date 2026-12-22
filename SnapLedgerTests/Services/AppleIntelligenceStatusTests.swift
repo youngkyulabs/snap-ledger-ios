@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 import Testing
 @testable import SnapLedger
@@ -14,10 +15,10 @@ struct AppleIntelligenceStatusTests {
     }
 
     @Test func severityMapping() {
-        #expect(AppleIntelligenceStatus.available.severity == .success)
-        #expect(AppleIntelligenceStatus.appleIntelligenceOff.severity == .warning)
-        #expect(AppleIntelligenceStatus.deviceNotEligible.severity == .warning)
-        #expect(AppleIntelligenceStatus.modelNotReady.severity == .info)
+        #expect(AppleIntelligenceStatus.available.iconColor == .green)
+        #expect(AppleIntelligenceStatus.appleIntelligenceOff.iconColor == .orange)
+        #expect(AppleIntelligenceStatus.deviceNotEligible.iconColor == .orange)
+        #expect(AppleIntelligenceStatus.modelNotReady.iconColor == .blue)
     }
 
     @Test func iconMapping() {

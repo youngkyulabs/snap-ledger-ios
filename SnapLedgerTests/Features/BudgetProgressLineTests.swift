@@ -63,7 +63,7 @@ struct BudgetProgressLineTests {
     }
 
     private func parsed(_ y: Int, _ m: Int, _ d: Int, amount: Int, category: String?) -> ParsedEntry {
-        ParsedEntry(date: date(y, m, d), amount: amount, merchant: "M", category: category, confidence: 1.0)
+        ParsedEntry(date: date(y, m, d), amount: amount, merchant: "M", category: category)
     }
 
     @Test func thresholdLineNilWhenUnderBudget() throws {

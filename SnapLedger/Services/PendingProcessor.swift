@@ -119,6 +119,14 @@ struct PendingProcessor {
         }
     }
 
+    /// Deletes entries already saved or removed from review. Called before any screen can hold one.
+    static func deleteDismissedEntries(in context: ModelContext) throws {
+        let dismissed = try context.fetch(FetchDescriptor<ParsedEntry>()).filter { $0.status == .dismissed }
+        guard !dismissed.isEmpty else { return }
+        dismissed.forEach { context.delete($0) }
+        try context.save()
+    }
+
     func reconcileInbox(in context: ModelContext) {
         let fm = FileManager.default
         guard let entries = try? fm.contentsOfDirectory(

@@ -47,6 +47,27 @@ final class AppSettings {
     }
 
     @MainActor
+    static func fetchOrCreate(in context: ModelContext) throws -> AppSettings {
+        if let existing = try context.fetch(FetchDescriptor<AppSettings>()).first { return existing }
+        let new = AppSettings()
+        context.insert(new)
+        try context.save()
+        return new
+    }
+
+    /// Reminder hour and minute as the date a time picker edits.
+    var reminderTime: Date {
+        get {
+            Calendar.current.date(from: DateComponents(hour: reminderHour, minute: reminderMinute)) ?? .now
+        }
+        set {
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+            reminderHour = parts.hour ?? reminderHour
+            reminderMinute = parts.minute ?? reminderMinute
+        }
+    }
+
+    @MainActor
     static func currentGuide(in context: ModelContext) -> String {
         let descriptor = FetchDescriptor<AppSettings>()
         return ((try? context.fetch(descriptor))?.first?.customExtractionGuide ?? "")

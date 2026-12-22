@@ -27,6 +27,9 @@ struct SnapLedgerApp: App {
             CloudStoreMigration.run(legacy, in: container)
         }
 
+        // 4) Prepare local rows before any screen reads them.
+        Self.prepareLocalStore(container.mainContext)
+
         modelContainer = container
         Self.provideToIntents(container)
         BackgroundRefresh.register(modelContainer: container)
@@ -60,6 +63,16 @@ private extension SnapLedgerApp {
     static func provideToIntents(_ container: ModelContainer) {
         // The SDK declares `shared` nonisolated(unsafe); this runs once from App.init, before any intent.
         unsafe AppDependencyManager.shared.add(dependency: container)
+    }
+
+    /// Creates the settings row on first launch and drops review entries that are already resolved.
+    static func prepareLocalStore(_ context: ModelContext) {
+        do {
+            _ = try AppSettings.fetchOrCreate(in: context)
+            try PendingProcessor.deleteDismissedEntries(in: context)
+        } catch {
+            logger.error("Local store preparation failed: \(String(describing: error))")
+        }
     }
 
     /// Creates an in-memory ModelContainer for unit testing.

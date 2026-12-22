@@ -91,14 +91,8 @@ extension CloudStoreMigration {
         let context = ModelContext(container)
         let settings: AppSettings
         do {
-            if let existing = try context.fetch(FetchDescriptor<AppSettings>()).first {
-                settings = existing
-            } else {
-                settings = AppSettings()
-                context.insert(settings)
-                // Commit the new row now so a group's rollback cannot discard it.
-                try context.save()
-            }
+            // A new row is committed here, so a group's rollback cannot discard it.
+            settings = try AppSettings.fetchOrCreate(in: context)
         } catch {
             log.error("설정 준비 실패 — 마이그레이션을 다음 실행으로 미룹니다: \(String(describing: error))")
             return

@@ -58,7 +58,7 @@ struct HistoryCalendarView: View {
         .sheet(item: $editingEntry) { entry in
             SavedEntryEditorView(entry: entry)
         }
-        .reorderFailureAlert($reorderError)
+        .messageAlert("순서 변경 실패", message: $reorderError)
         .onAppear(perform: setInitialSelection)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { today = HistoryCalendar.today() }

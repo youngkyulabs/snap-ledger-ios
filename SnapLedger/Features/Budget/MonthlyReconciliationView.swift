@@ -47,11 +47,27 @@ struct MonthlyReconciliationView: View {
             } else {
                 List {
                     summarySection
-                    accountsSection
-                    incomeSection
-                    savingsSection
-                    cardsSection
-                    adjustmentsSection
+                    itemSection("계좌별 잔액", \.balances, addTitle: "계좌 추가", sheet: ActiveSheet.account, row: accountRow)
+                    itemSection(
+                        "수입", \.incomes, addTitle: "수입 추가",
+                        footer: "월급·보너스처럼 이번 달에 들어온 돈을 항목별로 입력하세요.",
+                        sheet: ActiveSheet.income
+                    ) { itemRow(title: $0.title, amount: $0.amount) }
+                    itemSection(
+                        "저축", \.savings, addTitle: "저축 항목 추가",
+                        footer: "적금·펀드처럼 이번 달에 모은 돈을 항목별로 입력하세요.",
+                        sheet: ActiveSheet.savings
+                    ) { itemRow(title: $0.title, amount: $0.amount) }
+                    itemSection(
+                        "카드 사용액", \.cards, addTitle: "카드 추가",
+                        footer: "카드별 이번 달 사용액과, 이번 달에 빠져나간 전월 사용액을 입력하세요.",
+                        sheet: ActiveSheet.card, row: cardRow
+                    )
+                    itemSection(
+                        "자금변동", \.adjustments, addTitle: "자금변동 추가",
+                        footer: "환급이나 가족 송금처럼 이번 달 지출 기록과 직접 맞추면 안 되는 잔액 변화를 입력하세요. 전월 카드대금은 카드 항목에 입력하세요.",
+                        sheet: ActiveSheet.adjustment, row: adjustmentRow
+                    )
                 }
                 .contentMargins(.bottom, 24, for: .scrollContent)
             }
@@ -69,18 +85,7 @@ struct MonthlyReconciliationView: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .alert(
-            "월 정산",
-            isPresented: Binding(
-                get: { resultMessage != nil },
-                set: { if !$0 { resultMessage = nil } }
-            ),
-            presenting: resultMessage
-        ) { _ in
-            Button("확인", role: .cancel) { resultMessage = nil }
-        } message: { message in
-            Text(message)
-        }
+        .messageAlert("월 정산", message: $resultMessage)
     }
 
     // MARK: - Sheet Routing
@@ -90,7 +95,13 @@ struct MonthlyReconciliationView: View {
         switch sheet {
         case .account(let existing):
             ReconciliationAccountEditor(initial: existing) { name, opening, closing, interest in
-                saveAccount(existing: existing, name: name, opening: opening, closing: closing, interest: interest)
+                var balance = existing ?? BalanceDraft(accountName: name)
+                balance.accountName = name
+                balance.opening = opening
+                balance.closing = closing
+                balance.interest = interest
+                draft.balances.upsert(balance)
+                save()
             }
         case .income(let existing):
             ReconciliationItemEditor(
@@ -99,7 +110,11 @@ struct MonthlyReconciliationView: View {
                 initialTitle: existing?.title ?? "",
                 initialAmount: existing?.amount ?? 0
             ) { title, amount in
-                saveIncome(existing: existing, title: title, amount: amount)
+                var income = existing ?? IncomeItemDraft(title: title, amount: amount)
+                income.title = title
+                income.amount = amount
+                draft.incomes.upsert(income)
+                save()
             }
         case .savings(let existing):
             ReconciliationItemEditor(
@@ -108,17 +123,30 @@ struct MonthlyReconciliationView: View {
                 initialTitle: existing?.title ?? "",
                 initialAmount: existing?.amount ?? 0
             ) { title, amount in
-                saveSavings(existing: existing, title: title, amount: amount)
+                var saving = existing ?? SavingsItemDraft(title: title, amount: amount)
+                saving.title = title
+                saving.amount = amount
+                draft.savings.upsert(saving)
+                save()
             }
         case .card(let existing):
             ReconciliationCardEditor(initial: existing) { title, amount, previousAmount in
-                saveCard(
-                    existing: existing, title: title, amount: amount, previousAmount: previousAmount
-                )
+                var card = existing ?? CardUsageItemDraft(title: title, amount: amount)
+                card.title = title
+                card.amount = amount
+                card.previousAmount = previousAmount
+                draft.cards.upsert(card)
+                save()
             }
         case .adjustment(let existing):
             ReconciliationAdjustmentEditor(initial: existing) { title, direction, amount in
-                saveAdjustment(existing: existing, title: title, direction: direction, amount: amount)
+                let title = title.isEmpty ? direction.label : title
+                var adjustment = existing ?? AdjustmentDraft(title: title, direction: direction, amount: amount)
+                adjustment.title = title
+                adjustment.direction = direction
+                adjustment.amount = amount
+                draft.adjustments.upsert(adjustment)
+                save()
             }
         }
     }
@@ -161,131 +189,41 @@ struct MonthlyReconciliationView: View {
         }
     }
 
-    private var accountsSection: some View {
+    /// Editable list of one kind of item; every change saves the month.
+    private func itemSection<Item: ReconciliationItemDraft>(
+        _ title: String,
+        _ items: WritableKeyPath<ReconciliationDraft, [Item]>,
+        addTitle: String,
+        footer: String? = nil,
+        sheet: @escaping (Item?) -> ActiveSheet,
+        @ViewBuilder row: @escaping (Item) -> some View
+    ) -> some View {
         Section {
-            ForEach(draft.balances) { balance in
+            ForEach(draft[keyPath: items]) { item in
                 Button {
-                    activeSheet = .account(balance)
+                    activeSheet = sheet(item)
                 } label: {
-                    accountRow(balance)
+                    row(item)
                 }
                 .buttonStyle(.plain)
             }
             .onDelete { offsets in
-                draft.balances.remove(atOffsets: offsets)
+                draft[keyPath: items].remove(atOffsets: offsets)
                 save()
             }
             .onMove { source, destination in
-                draft.balances.move(fromOffsets: source, toOffset: destination)
+                draft[keyPath: items].move(fromOffsets: source, toOffset: destination)
                 save()
             }
-            addButton("계좌 추가") { activeSheet = .account(nil) }
+            Button {
+                activeSheet = sheet(nil)
+            } label: {
+                Label(addTitle, systemImage: "plus.circle")
+            }
         } header: {
-            Text("계좌별 잔액").textCase(nil)
-        }
-    }
-
-    private var incomeSection: some View {
-        Section {
-            ForEach(draft.incomes) { item in
-                Button {
-                    activeSheet = .income(item)
-                } label: {
-                    itemRow(title: item.title, amount: item.amount)
-                }
-                .buttonStyle(.plain)
-            }
-            .onDelete { offsets in
-                draft.incomes.remove(atOffsets: offsets)
-                save()
-            }
-            .onMove { source, destination in
-                draft.incomes.move(fromOffsets: source, toOffset: destination)
-                save()
-            }
-            addButton("수입 추가") { activeSheet = .income(nil) }
-        } header: {
-            Text("수입").textCase(nil)
+            Text(title).textCase(nil)
         } footer: {
-            Text("월급·보너스처럼 이번 달에 들어온 돈을 항목별로 입력하세요.")
-        }
-    }
-
-    private var savingsSection: some View {
-        Section {
-            ForEach(draft.savings) { item in
-                Button {
-                    activeSheet = .savings(item)
-                } label: {
-                    itemRow(title: item.title, amount: item.amount)
-                }
-                .buttonStyle(.plain)
-            }
-            .onDelete { offsets in
-                draft.savings.remove(atOffsets: offsets)
-                save()
-            }
-            .onMove { source, destination in
-                draft.savings.move(fromOffsets: source, toOffset: destination)
-                save()
-            }
-            addButton("저축 항목 추가") { activeSheet = .savings(nil) }
-        } header: {
-            Text("저축").textCase(nil)
-        } footer: {
-            Text("적금·펀드처럼 이번 달에 모은 돈을 항목별로 입력하세요.")
-        }
-    }
-
-    private var cardsSection: some View {
-        Section {
-            ForEach(draft.cards) { item in
-                Button {
-                    activeSheet = .card(item)
-                } label: {
-                    cardRow(item)
-                }
-                .buttonStyle(.plain)
-            }
-            .onDelete { offsets in
-                draft.cards.remove(atOffsets: offsets)
-                save()
-            }
-            .onMove { source, destination in
-                draft.cards.move(fromOffsets: source, toOffset: destination)
-                save()
-            }
-            addButton("카드 추가") { activeSheet = .card(nil) }
-        } header: {
-            Text("카드 사용액").textCase(nil)
-        } footer: {
-            Text("카드별 이번 달 사용액과, 이번 달에 빠져나간 전월 사용액을 입력하세요.")
-        }
-    }
-
-    private var adjustmentsSection: some View {
-        Section {
-            ForEach(draft.adjustments) { adjustment in
-                Button {
-                    activeSheet = .adjustment(adjustment)
-                } label: {
-                    adjustmentRow(adjustment)
-                }
-                .buttonStyle(.plain)
-            }
-            .onDelete { offsets in
-                draft.adjustments.remove(atOffsets: offsets)
-                save()
-            }
-            .onMove { source, destination in
-                draft.adjustments.move(fromOffsets: source, toOffset: destination)
-                save()
-            }
-            addButton("자금변동 추가") { activeSheet = .adjustment(nil) }
-        } header: {
-            Text("자금변동").textCase(nil)
-        } footer: {
-            Text("환급이나 가족 송금처럼 이번 달 지출 기록과 직접 맞추면 안 되는 잔액 변화를 입력하세요. 전월 카드대금은 카드 항목에 입력하세요.")
+            if let footer { Text(footer) }
         }
     }
 
@@ -368,115 +306,21 @@ struct MonthlyReconciliationView: View {
         .contentShape(.rect)
     }
 
-    private func addButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: "plus.circle")
-        }
-    }
-
     private func wonAmount(_ value: Int) -> String {
         "\(value.formatted(.number))원"
     }
 }
 
-// MARK: - Upsert & Save
+// MARK: - Load & Save
 
 extension MonthlyReconciliationView {
-    private func saveAccount(existing: BalanceDraft?, name: String, opening: Int, closing: Int, interest: Int) {
-        if let existing, let index = draft.balances.firstIndex(where: { $0.id == existing.id }) {
-            draft.balances[index].accountName = name
-            draft.balances[index].opening = opening
-            draft.balances[index].closing = closing
-            draft.balances[index].interest = interest
-        } else {
-            let nextOrder = (draft.balances.map(\.sortOrder).max() ?? -1) + 1
-            draft.balances.append(
-                BalanceDraft(accountName: name, sortOrder: nextOrder, opening: opening, closing: closing, interest: interest)
-            )
-        }
-        // Unmask amounts when editing items.
-        save()
-    }
-
-    private func saveIncome(existing: IncomeItemDraft?, title: String, amount: Int) {
-        if let existing, let index = draft.incomes.firstIndex(where: { $0.id == existing.id }) {
-            draft.incomes[index].title = title
-            draft.incomes[index].amount = amount
-        } else {
-            let nextOrder = (draft.incomes.map(\.sortOrder).max() ?? -1) + 1
-            draft.incomes.append(IncomeItemDraft(title: title, amount: amount, sortOrder: nextOrder))
-        }
-        save()
-    }
-
-    private func saveSavings(existing: SavingsItemDraft?, title: String, amount: Int) {
-        if let existing, let index = draft.savings.firstIndex(where: { $0.id == existing.id }) {
-            draft.savings[index].title = title
-            draft.savings[index].amount = amount
-        } else {
-            let nextOrder = (draft.savings.map(\.sortOrder).max() ?? -1) + 1
-            draft.savings.append(SavingsItemDraft(title: title, amount: amount, sortOrder: nextOrder))
-        }
-        save()
-    }
-
-    private func saveCard(
-        existing: CardUsageItemDraft?,
-        title: String,
-        amount: Int,
-        previousAmount: Int
-    ) {
-        if let existing, let index = draft.cards.firstIndex(where: { $0.id == existing.id }) {
-            draft.cards[index].title = title
-            draft.cards[index].amount = amount
-            draft.cards[index].previousAmount = previousAmount
-        } else {
-            let nextOrder = (draft.cards.map(\.sortOrder).max() ?? -1) + 1
-            draft.cards.append(
-                CardUsageItemDraft(
-                    title: title,
-                    amount: amount,
-                    previousAmount: previousAmount,
-                    sortOrder: nextOrder
-                )
-            )
-        }
-        save()
-    }
-
-    private func saveAdjustment(
-        existing: AdjustmentDraft?,
-        title: String,
-        direction: CashAdjustmentDirection,
-        amount: Int
-    ) {
-        let resolvedTitle = title.isEmpty ? direction.label : title
-        if let existing, let index = draft.adjustments.firstIndex(where: { $0.id == existing.id }) {
-            draft.adjustments[index].title = resolvedTitle
-            draft.adjustments[index].direction = direction
-            draft.adjustments[index].amount = amount
-        } else {
-            let nextOrder = (draft.adjustments.map(\.sortOrder).max() ?? -1) + 1
-            draft.adjustments.append(
-                AdjustmentDraft(
-                    title: resolvedTitle,
-                    direction: direction,
-                    amount: amount,
-                    note: nil,
-                    sortOrder: nextOrder
-                )
-            )
-        }
-        save()
-    }
-
     private func save() {
         guard didLoad else { return }
         do {
             // Auto-save draft silently on each edit.
             try ReconciliationStore().save(draft, month: month, in: modelContext)
         } catch {
-            resultMessage = (error as? any LocalizedError)?.errorDescription ?? error.localizedDescription
+            resultMessage = error.localizedDescription
         }
     }
 }

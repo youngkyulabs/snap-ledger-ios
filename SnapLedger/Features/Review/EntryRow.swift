@@ -33,17 +33,9 @@ struct EntryRow: View {
                     }
                 }
             }
-            HStack(spacing: 8) {
-                Text(entry.date, format: .dateTime.month().day().weekday(.abbreviated).locale(Locale(identifier: "ko_KR")))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if entry.confidence < 0.8 {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .accessibilityLabel("신뢰도 낮음")
-                }
-            }
+            Text(entry.date, format: .dateTime.month().day().weekday(.abbreviated).locale(Locale(identifier: "ko_KR")))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
         .contentShape(.rect)

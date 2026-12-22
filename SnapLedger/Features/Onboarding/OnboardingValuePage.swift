@@ -58,21 +58,13 @@ struct OnboardingValuePage: View {
     private var availabilityBadge: some View {
         HStack(spacing: 8) {
             Image(systemName: aiStatus.iconSystemName)
-                .foregroundStyle(badgeColor)
+                .foregroundStyle(aiStatus.iconColor)
             Text(aiStatus.badgeLabel)
                 .font(.subheadline)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.thinMaterial, in: Capsule())
-    }
-
-    private var badgeColor: Color {
-        switch aiStatus.severity {
-        case .success: return .green
-        case .warning: return .orange
-        case .info: return .blue
-        }
     }
 }
 

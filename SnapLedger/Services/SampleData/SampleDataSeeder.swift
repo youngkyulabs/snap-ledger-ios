@@ -121,7 +121,6 @@ struct SampleDataSeeder {
                 category: seed.category,
                 note: seed.note,
                 sourceImagePath: nil,
-                confidence: seed.confidence,
                 createdAt: createdAt,
                 status: .pending
             ))

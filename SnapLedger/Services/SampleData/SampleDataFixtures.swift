@@ -33,7 +33,6 @@ struct ReviewSeed: Equatable {
     let amount: Int
     let category: String?
     let daysAgo: Int
-    let confidence: Double
     let note: String?
 }
 
@@ -139,19 +138,19 @@ enum SampleDataFixtures {
     /// Stable UUID strings ensure idempotent seeding and clearing.
     static let reviewSeeds: [ReviewSeed] = [
         ReviewSeed(id: "11111111-1111-1111-1111-111111111101", merchant: "메가커피 선릉",
-                   amount: 2_500, category: "카페", daysAgo: 0, confidence: 1.0, note: nil),
+                   amount: 2_500, category: "카페", daysAgo: 0, note: nil),
         ReviewSeed(id: "11111111-1111-1111-1111-111111111102", merchant: "한솥도시락 역삼",
-                   amount: 5_300, category: "식비", daysAgo: 0, confidence: 1.0, note: "점심"),
+                   amount: 5_300, category: "식비", daysAgo: 0, note: "점심"),
         ReviewSeed(id: "11111111-1111-1111-1111-111111111103", merchant: "GS25 역삼점",
-                   amount: 4_100, category: "생활", daysAgo: 0, confidence: 1.0, note: nil),
+                   amount: 4_100, category: "생활", daysAgo: 0, note: nil),
         ReviewSeed(id: "11111111-1111-1111-1111-111111111104", merchant: "카카오T 택시",
-                   amount: 7_800, category: "교통", daysAgo: 0, confidence: 0.72, note: nil),
+                   amount: 7_800, category: "교통", daysAgo: 0, note: nil),
         ReviewSeed(id: "11111111-1111-1111-1111-111111111105", merchant: "이마트 성수점",
-                   amount: 68_400, category: "생활", daysAgo: 1, confidence: 1.0, note: "장보기"),
+                   amount: 68_400, category: "생활", daysAgo: 1, note: "장보기"),
         ReviewSeed(id: "11111111-1111-1111-1111-111111111106", merchant: "배달의민족",
-                   amount: 23_000, category: "식비", daysAgo: 1, confidence: 1.0, note: "저녁 배달"),
+                   amount: 23_000, category: "식비", daysAgo: 1, note: "저녁 배달"),
         ReviewSeed(id: "11111111-1111-1111-1111-111111111107", merchant: "넷플릭스",
-                   amount: 13_500, category: "구독", daysAgo: 1, confidence: 1.0, note: "정기결제"),
+                   amount: 13_500, category: "구독", daysAgo: 1, note: "정기결제"),
     ]
 
     /// Standard category budget limits for sample seeding.

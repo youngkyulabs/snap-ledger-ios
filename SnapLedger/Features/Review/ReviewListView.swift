@@ -183,24 +183,10 @@ struct ReviewListView: View {
                 importError = error.localizedDescription
             }
         }
-        .alert(
-            "가져오기 실패",
-            isPresented: Binding(
-                get: { importError != nil },
-                set: { if !$0 { importError = nil } }
-            ),
-            presenting: importError
-        ) { _ in
-            Button("확인", role: .cancel) { importError = nil }
-        } message: { message in
-            Text(message)
-        }
+        .messageAlert("가져오기 실패", message: $importError)
         .alert(
             "이 항목을 삭제할까요?",
-            isPresented: Binding(
-                get: { pendingToDelete != nil },
-                set: { if !$0 { pendingToDelete = nil } }
-            ),
+            isPresented: $pendingToDelete.isPresent(),
             presenting: pendingToDelete
         ) { entry in
             Button("삭제", role: .destructive) {
@@ -214,24 +200,10 @@ struct ReviewListView: View {
         } message: { _ in
             Text("검토 목록에서 사라져요.")
         }
-        .alert(
-            "저장하지 못했어요",
-            isPresented: Binding(
-                get: { swipeError != nil },
-                set: { if !$0 { swipeError = nil } }
-            ),
-            presenting: swipeError
-        ) { _ in
-            Button("확인", role: .cancel) { swipeError = nil }
-        } message: { message in
-            Text(message)
-        }
+        .messageAlert("저장하지 못했어요", message: $swipeError)
         .alert(
             "정산이 끝난 달이에요",
-            isPresented: Binding(
-                get: { reconciledSwipe != nil },
-                set: { if !$0 { reconciledSwipe = nil } }
-            ),
+            isPresented: $reconciledSwipe.isPresent(),
             presenting: reconciledSwipe
         ) { context in
             Button("추가") {
@@ -273,7 +245,7 @@ struct ReviewListView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: aiStatus.iconSystemName)
                 .font(.title3)
-                .foregroundStyle(bannerIconColor)
+                .foregroundStyle(aiStatus.iconColor)
             VStack(alignment: .leading, spacing: 4) {
                 Text(aiStatus.shortLabel)
                     .font(.subheadline.weight(.semibold))
@@ -284,14 +256,6 @@ struct ReviewListView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-    }
-
-    private var bannerIconColor: Color {
-        switch aiStatus.severity {
-        case .success: return .green
-        case .warning: return .orange
-        case .info: return .blue
-        }
     }
 
     private var addSourceMenu: some View {
@@ -371,8 +335,7 @@ struct ReviewListView: View {
                 .save(entry, in: modelContext)
             presentBudgetToast(BudgetProgress.thresholdLine(for: entry, in: modelContext))
         } catch {
-            swipeError = (error as? any LocalizedError)?.errorDescription
-                ?? error.localizedDescription
+            swipeError = error.localizedDescription
         }
     }
 
@@ -380,8 +343,7 @@ struct ReviewListView: View {
         manualEntry = ParsedEntry(
             date: .now,
             amount: 0,
-            merchant: "",
-            confidence: 1.0
+            merchant: ""
         )
     }
 }
@@ -406,81 +368,49 @@ extension ReviewListView {
             importError = "클립보드를 읽지 못했어요. 붙여넣기를 허용했는지 확인해 주세요."
             return
         }
-        var inserted = 0
-        for file in files {
-            do {
-                try ImageImporter.ingest(data: file.data, suggestedExtension: file.fileExtension, in: modelContext)
-                inserted += 1
-            } catch {
-                importError = (error as? any LocalizedError)?.errorDescription
-                    ?? error.localizedDescription
+        Task {
+            await importEach(files) {
+                try ImageImporter.ingest(data: $0.data, suggestedExtension: $0.fileExtension, in: modelContext)
             }
-        }
-        if inserted > 0 {
-            Task { await drain() }
         }
     }
 
-    @MainActor
     fileprivate func ingestPhotoPickerItems(_ items: [PhotosPickerItem]) async {
-        var inserted = 0
+        await importEach(items) { item in
+            guard let data = try await item.loadTransferable(type: Data.self) else { return }
+            let ext = item.supportedContentTypes.first?.preferredFilenameExtension
+            try ImageImporter.ingest(data: data, suggestedExtension: ext, in: modelContext)
+        }
+    }
+
+    fileprivate func ingestFileURLs(_ urls: [URL]) async {
+        await importEach(urls) { url in
+            let didStart = url.startAccessingSecurityScopedResource()
+            defer { if didStart { url.stopAccessingSecurityScopedResource() } }
+            try ImageImporter.ingest(
+                data: try Data(contentsOf: url), suggestedExtension: url.pathExtension, in: modelContext
+            )
+        }
+    }
+
+    fileprivate func ingestDroppedImages(_ images: [DroppedImage]) async {
+        await importEach(images) {
+            try ImageImporter.ingest(data: $0.data, contentType: .image, in: modelContext)
+        }
+    }
+
+    /// Imports every item, reporting a failed one without stopping the rest, then starts processing.
+    private func importEach<Item>(_ items: [Item], _ importItem: (Item) async throws -> Void) async {
+        var hasImported = false
         for item in items {
             do {
-                guard let data = try await item.loadTransferable(type: Data.self) else { continue }
-                let ext = item.supportedContentTypes.first?.preferredFilenameExtension
-                try ImageImporter.ingest(data: data, suggestedExtension: ext, in: modelContext)
-                inserted += 1
+                try await importItem(item)
+                hasImported = true
             } catch {
-                importError = (error as? any LocalizedError)?.errorDescription
-                    ?? error.localizedDescription
+                importError = error.localizedDescription
             }
         }
-        if inserted > 0 {
-            await drain()
-        }
-    }
-
-    @MainActor
-    fileprivate func ingestFileURLs(_ urls: [URL]) async {
-        var inserted = 0
-        for url in urls where ingestOneFile(url) {
-            inserted += 1
-        }
-        if inserted > 0 {
-            await drain()
-        }
-    }
-
-    fileprivate func ingestOneFile(_ url: URL) -> Bool {
-        let didStart = url.startAccessingSecurityScopedResource()
-        defer { if didStart { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let data = try Data(contentsOf: url)
-            let ext = url.pathExtension
-            try ImageImporter.ingest(data: data, suggestedExtension: ext, in: modelContext)
-            return true
-        } catch {
-            importError = (error as? any LocalizedError)?.errorDescription
-                ?? error.localizedDescription
-            return false
-        }
-    }
-
-    @MainActor
-    fileprivate func ingestDroppedImages(_ images: [DroppedImage]) async {
-        var inserted = 0
-        for image in images {
-            do {
-                try ImageImporter.ingest(data: image.data, contentType: .image, in: modelContext)
-                inserted += 1
-            } catch {
-                importError = (error as? any LocalizedError)?.errorDescription
-                    ?? error.localizedDescription
-            }
-        }
-        if inserted > 0 {
-            await drain()
-        }
+        if hasImported { await drain() }
     }
 
     @MainActor
@@ -495,8 +425,7 @@ extension ReviewListView {
                 date: .now,
                 amount: 0,
                 merchant: "",
-                sourceImagePath: pending.filename,
-                confidence: 1.0
+                sourceImagePath: pending.filename
             )
         )
     }

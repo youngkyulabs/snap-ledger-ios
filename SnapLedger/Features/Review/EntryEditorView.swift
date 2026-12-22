@@ -41,7 +41,7 @@ struct EntryEditorView: View {
                         .onSubmit { focusedField = nil }
                         .id(Field.merchant)
                     if !entry.merchantCandidates.isEmpty {
-                        merchantCandidateChips
+                        ChipRow(values: entry.merchantCandidates, selection: entry.merchant, title: { $0 }, select: { entry.merchant = $0 })
                     }
                     HStack {
                         Text("금액")
@@ -54,7 +54,12 @@ struct EntryEditorView: View {
                     }
                     .id(Field.amount)
                     if !entry.amountCandidates.isEmpty {
-                        amountCandidateChips
+                        ChipRow(
+                            values: entry.amountCandidates,
+                            selection: entry.amount,
+                            title: { "\($0.formatted())원" },
+                            select: { entry.amount = $0 }
+                        )
                     }
                 }
 
@@ -64,9 +69,9 @@ struct EntryEditorView: View {
                         .submitLabel(.done)
                         .onSubmit { focusedField = nil }
                         .id(Field.category)
-                    presetChips
+                    ChipRow(values: presets, selection: entry.category, title: { $0 }, select: { entry.category = $0 })
                     if isOffPreset {
-                        offPresetWarning
+                        OffPresetWarning()
                             .transition(.opacity)
                     }
                 }
@@ -78,14 +83,6 @@ struct EntryEditorView: View {
                         .id(Field.note)
                 }
 
-                if entry.confidence < 0.8 {
-                    Section {
-                        Label("신뢰도가 낮아요 — 값 확인 후 저장하세요.",
-                              systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                    }
-                }
-
                 Section {
                     Button(role: .destructive) {
                         confirmDelete = true
@@ -95,26 +92,13 @@ struct EntryEditorView: View {
                     }
                 }
             }
-            .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: entry.confidence < 0.8)
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isOffPreset)
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: dateStatus.isWarning)
             .contentMargins(.bottom, 24, for: .scrollContent)
             .scrollDismissesKeyboard(.interactively)
             .overlay(alignment: .bottom) {
                 if focusedField != nil {
-                    HStack {
-                        Spacer()
-                        Button {
-                            focusedField = nil
-                        } label: {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                                .padding(4)
-                        }
-                        .buttonStyle(.glass)
-                        .accessibilityLabel("키보드 닫기")
-                    }
-                    .padding(.vertical, 8)
-                    .padding(.horizontal)
+                    KeyboardDismissButton { focusedField = nil }
                 }
             }
             .toolbar {
@@ -128,24 +112,10 @@ struct EntryEditorView: View {
             }
             .navigationTitle(insertOnSave ? "수동 입력" : "검토")
             .navigationBarTitleDisplayMode(.inline)
-            .alert(
-                "저장 실패",
-                isPresented: Binding(
-                    get: { saveError != nil },
-                    set: { if !$0 { saveError = nil } }
-                ),
-                presenting: saveError
-            ) { _ in
-                Button("확인", role: .cancel) { saveError = nil }
-            } message: { message in
-                Text(message)
-            }
+            .messageAlert("저장 실패", message: $saveError)
             .alert(
                 "정산이 끝난 달이에요",
-                isPresented: Binding(
-                    get: { reconciledWarning != nil },
-                    set: { if !$0 { reconciledWarning = nil } }
-                ),
+                isPresented: $reconciledWarning.isPresent(),
                 presenting: reconciledWarning
             ) { _ in
                 Button("추가") {
@@ -211,138 +181,6 @@ struct EntryEditorView: View {
         CategoryValidation.isOffPreset(entry.category, presets: presets)
     }
 
-    private var presetChips: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(presets, id: \.self) { preset in
-                        presetChip(for: preset)
-                            .id("p:\(preset)")
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .onAppear {
-                if let category = entry.category {
-                    proxy.scrollTo("p:\(category)", anchor: .center)
-                }
-            }
-            .onChange(of: entry.category) { _, new in
-                guard let new else { return }
-                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("p:\(new)", anchor: .center) }
-            }
-        }
-    }
-
-    private var merchantCandidateChips: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(entry.merchantCandidates, id: \.self) { candidate in
-                        candidateChip(
-                            text: candidate,
-                            isSelected: entry.merchant == candidate
-                        ) {
-                            entry.merchant = candidate
-                        }
-                        .id("m:\(candidate)")
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .onAppear { proxy.scrollTo("m:\(entry.merchant)", anchor: .center) }
-            .onChange(of: entry.merchant) { _, new in
-                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("m:\(new)", anchor: .center) }
-            }
-        }
-    }
-
-    private var amountCandidateChips: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(entry.amountCandidates, id: \.self) { candidate in
-                        candidateChip(
-                            text: "\(candidate.formatted())원",
-                            isSelected: entry.amount == candidate
-                        ) {
-                            entry.amount = candidate
-                        }
-                        .id("a:\(candidate)")
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .onAppear { proxy.scrollTo("a:\(entry.amount)", anchor: .center) }
-            .onChange(of: entry.amount) { _, new in
-                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("a:\(new)", anchor: .center) }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func candidateChip(
-        text: String,
-        isSelected: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.subheadline.weight(.semibold))
-                        .transition(.scale.combined(with: .opacity))
-                }
-                Text(text)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .foregroundStyle(isSelected ? Color.white : Color.accentColor)
-            .background {
-                Capsule().fill(
-                    isSelected ? Color.accentColor : Color.accentColor.opacity(0.15)
-                )
-            }
-            .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isSelected)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    @ViewBuilder
-    private func presetChip(for preset: String) -> some View {
-        let isSelected = entry.category == preset
-        Button {
-            entry.category = preset
-        } label: {
-            HStack(spacing: 4) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.subheadline.weight(.semibold))
-                        .transition(.scale.combined(with: .opacity))
-                }
-                Text(preset)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .foregroundStyle(isSelected ? Color.white : Color.accentColor)
-            .background {
-                Capsule().fill(
-                    isSelected ? Color.accentColor : Color.accentColor.opacity(0.15)
-                )
-            }
-            .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isSelected)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var offPresetWarning: some View {
-        Label("목록에 없는 카테고리예요.", systemImage: "exclamationmark.triangle.fill")
-            .font(.footnote)
-            .foregroundStyle(.orange)
-    }
-
     private func save() {
         NotificationScheduler().clearDelivered()
         // Confirm before altering a month the user already reconciled. Insertion is deferred to
@@ -364,8 +202,7 @@ struct EntryEditorView: View {
             onSaved?(BudgetProgress.thresholdLine(for: entry, in: modelContext))
             dismiss()
         } catch {
-            saveError = (error as? any LocalizedError)?.errorDescription
-                ?? error.localizedDescription
+            saveError = error.localizedDescription
         }
     }
 

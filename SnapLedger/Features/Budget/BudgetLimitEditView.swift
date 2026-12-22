@@ -51,19 +51,7 @@ struct BudgetLimitEditView: View {
         // An inset, not an overlay, so the focused bottom row is not hidden behind the button.
         .safeAreaInset(edge: .bottom) {
             if focusedCategory != nil {
-                HStack {
-                    Spacer()
-                    Button {
-                        focusedCategory = nil
-                    } label: {
-                        Image(systemName: "keyboard.chevron.compact.down")
-                            .padding(4)
-                    }
-                    .buttonStyle(.glass)
-                    .accessibilityLabel("키보드 닫기")
-                }
-                .padding(.vertical, 8)
-                .padding(.horizontal)
+                KeyboardDismissButton { focusedCategory = nil }
             }
         }
         .navigationTitle("한도 편집")
@@ -78,18 +66,7 @@ struct BudgetLimitEditView: View {
             if phase != .active { commitAll() }
         }
         .onDisappear { commitAll() }
-        .alert(
-            "저장 실패",
-            isPresented: Binding(
-                get: { saveError != nil },
-                set: { if !$0 { saveError = nil } }
-            ),
-            presenting: saveError
-        ) { _ in
-            Button("확인", role: .cancel) { saveError = nil }
-        } message: { message in
-            Text(message)
-        }
+        .messageAlert("저장 실패", message: $saveError)
     }
 
     // Value-based TextField writes through on every keystroke, so typing only updates the draft.

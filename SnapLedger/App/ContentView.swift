@@ -47,7 +47,7 @@ struct ContentView: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: pendingReviewCount)
         .sheet(isPresented: shouldShowOnboardingBinding) {
-            if let settings = currentSettingsIfExists() {
+            if let settings = allSettings.first {
                 OnboardingView(settings: settings) {
                     // Drain pending images after onboarding completion.
                     Task { await drainPending() }
@@ -91,26 +91,9 @@ struct ContentView: View {
 
     private var shouldShowOnboardingBinding: Binding<Bool> {
         Binding(
-            get: {
-                let settings = allSettings.first ?? ensureSettings()
-                return !settings.hasCompletedOnboarding
-            },
+            get: { allSettings.first?.hasCompletedOnboarding == false },
             set: { _ in }
         )
-    }
-
-    @MainActor
-    private func ensureSettings() -> AppSettings {
-        if let existing = allSettings.first { return existing }
-        let new = AppSettings()
-        modelContext.insert(new)
-        try? modelContext.save()
-        return new
-    }
-
-    @MainActor
-    private func currentSettingsIfExists() -> AppSettings? {
-        allSettings.first ?? ensureSettings()
     }
 
     @MainActor
