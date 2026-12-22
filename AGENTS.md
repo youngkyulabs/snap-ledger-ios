@@ -61,6 +61,7 @@ Folder names dictate roles. Refer to this table when deciding where code belongs
 SnapLedger/                          # Main app target (synchronized root group)
   App/                               # App entry point
     SnapLedgerApp.swift              # @main, ModelContainer (groupContainer), BGTask register
+                                     #            + prepareLocalStore: creates the AppSettings row (views only read it) and deletes dismissed review entries at launch
     ContentView.swift                # TabView shell (Review/History/Ledger/Settings) + scenePhase observer + onboarding gate
                                      #            + Return to current month on Ledger tab reselection (resetNonce)
     AppGroup.swift                   # group.com.youngkyu.snapledger container / inbox URL
@@ -125,7 +126,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     CloudStoreMigration+Launch.swift # Launch steps: read the unmigrated store before the container opens, then migrate each group in one save
     SampleData/                      # DEBUG: sample data for screenshots — fixtures, CSV parsing, seeder, iCloud gate, launch argument
     CategoryBudgetStore.swift        # Category limit CRUD + effectiveLimit carryover calculation + applyLimitEdit (past month = that month only)
-    ReconciliationDraft.swift        # Editable month state (ReconciliationDraft + item drafts carrying the stored row's id)
+    ReconciliationDraft.swift        # Editable month state (ReconciliationDraft + item drafts carrying the stored row's id) + upsert by id
     ReconciliationRow.swift          # Row ↔ draft mapping of the 5 item models + current(for:) = the month's rows, one per item id
     ReconciliationStore.swift        # Monthly reconciliation draft load/save/delete, carry-forward, CSV row generation
                                      #            + loadDraft throws on a failed read, and the view then blocks editing (every save replaces the whole month)
@@ -145,6 +146,11 @@ SnapLedger/                          # Main app target (synchronized root group)
 
   Features/                          # UI views
     MonthNavigationRow.swift         # ◀ Current Month (menu) ▶ month selection row (owned by LedgerTabView)
+    ChipRow.swift                    # Horizontal selectable chips that keep the selection in view (presets, merchant/amount candidates) + OffPresetWarning — shared by both entry editors
+    KeyboardDismissButton.swift      # Button above the keyboard that ends editing
+    MessageAlert.swift               # .messageAlert(title, message:) and Binding.isPresent() for alerts driven by an optional
+    AppleIntelligenceStatus+Color.swift # Status icon tint
+    Bundle+DisplayName.swift         # App name shown in settings instructions
     EntryRowLabels.swift             # CategoryChip (category capsule) + NotePreview (memo glyph + one-line note) — shared by review & history rows
     Review/                          # ReviewListView (+ menu, drop zone, badge, processing indicator), EntryEditorView (chip row + ReviewDateStatus date warning icon),
                                      #            BudgetToastView (bottom floating toast on budget threshold during review save), FailedImagesSection, InboxImage
