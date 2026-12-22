@@ -7,13 +7,13 @@ protocol ReconciliationRow: PersistentModel where ID == UUID {
     associatedtype Draft: ReconciliationItemDraft
 
     var monthKey: Int { get }
-    var sortOrder: Int { get }
+    var sortOrder: Int { get set }
     /// Name shown for the item; breaks sort order ties.
     var label: String { get }
     var draft: Draft { get }
 
     init(_ draft: Draft, monthKey: Int)
-    /// Overwrites the row with an edited draft.
+    /// Overwrites the row with an edited draft and dates it now where the row stores an edit time.
     func update(from draft: Draft)
     /// Marks a row stored with untouched carried-over values, so an edited copy wins over it.
     func markPrefilled()

@@ -95,19 +95,84 @@ struct ReconciliationSyncTests {
         #expect(summary.actualSpending == merged.summary(entries: [], month: 202_606).actualSpending)
     }
 
-    @Test func savingAMergedMonthRemovesTheDuplicateRows() throws {
+    /// Each device would delete the other's copy, and after the next sync none would be left.
+    @Test func savingAMergedMonthDeletesNoCopy() throws {
+        let (deviceA, deviceB) = try makeDevicesSharingMay()
+        for device in [deviceA, deviceB] {
+            try store.save(try store.loadDraft(for: 202_606, in: device), month: 202_606, in: device)
+        }
+        try copyMonth(202_606, from: deviceB, to: deviceA)
+        let before = try persistentIDs(in: deviceA)
+
+        var draft = try store.loadDraft(for: 202_606, in: deviceA)
+        draft.cards[0].amount = 50_000
+        draft.note = "고친 메모"
+        try store.save(draft, month: 202_606, in: deviceA)
+
+        #expect(try persistentIDs(in: deviceA) == before)
+        #expect(try store.loadDraft(for: 202_606, in: deviceA) == draft)
+    }
+
+    @Test func editingAMergedItemWritesEveryCopy() throws {
         let context = try makeContext()
         let id = UUID()
         context.insert(MonthlyReconciliation(monthKey: 202_606))
-        context.insert(IncomeItem(id: id, monthKey: 202_606, title: "월급", amount: 1, updatedAt: .distantPast))
-        context.insert(IncomeItem(id: id, monthKey: 202_606, title: "월급", amount: 2, updatedAt: .now))
+        for closing in [500, 900] {
+            context.insert(AccountMonthlyBalance(
+                id: id, monthKey: 202_606, accountName: "통장", openingBalance: 1_000, closingBalance: closing
+            ))
+        }
         try context.save()
 
-        let draft = try store.loadDraft(for: 202_606, in: context)
-        #expect(draft.incomes.map(\.amount) == [2])
+        var draft = try store.loadDraft(for: 202_606, in: context)
+        draft.balances[0].closing = 100
         try store.save(draft, month: 202_606, in: context)
 
-        #expect(try context.fetch(FetchDescriptor<IncomeItem>()).map(\.amount) == [2])
+        #expect(try context.fetch(FetchDescriptor<AccountMonthlyBalance>()).map(\.closingBalance) == [100, 100])
+    }
+
+    @Test func removingAMergedItemDeletesEveryCopy() throws {
+        let context = try makeContext()
+        let id = UUID()
+        context.insert(MonthlyReconciliation(monthKey: 202_606, note: "메모"))
+        context.insert(IncomeItem(id: id, monthKey: 202_606, title: "월급", amount: 1))
+        context.insert(IncomeItem(id: id, monthKey: 202_606, title: "월급", amount: 2))
+        try context.save()
+
+        var draft = try store.loadDraft(for: 202_606, in: context)
+        draft.incomes.removeAll()
+        try store.save(draft, month: 202_606, in: context)
+
+        #expect(try context.fetch(FetchDescriptor<IncomeItem>()).isEmpty)
+    }
+
+    /// Removing a row above only moves the untouched one, so it must not look newer than an entered amount.
+    @Test func movingAnUntouchedItemDoesNotHideAnAmountFromAnotherDevice() throws {
+        let (deviceA, deviceB) = try makeDevicesSharingMay(extraCard: "현대")
+
+        var draftB = try store.loadDraft(for: 202_606, in: deviceB)
+        try store.save(draftB, month: 202_606, in: deviceB)
+
+        var draftA = try store.loadDraft(for: 202_606, in: deviceA)
+        draftA.cards[1].amount = 100_000
+        try store.save(draftA, month: 202_606, in: deviceA)
+
+        draftB.cards.removeFirst()
+        try store.save(draftB, month: 202_606, in: deviceB)
+        try copyMonth(202_606, from: deviceB, to: deviceA)
+
+        let merged = try store.loadDraft(for: 202_606, in: deviceA)
+        #expect(merged.cards.first { $0.title == "현대" }?.amount == 100_000)
+    }
+
+    /// Two devices that synced May and have not opened June yet.
+    private func makeDevicesSharingMay(extraCard: String? = nil) throws -> (ModelContext, ModelContext) {
+        var may = fullDraft()
+        if let extraCard { may.cards.append(CardUsageItemDraft(title: extraCard, amount: 1)) }
+        let devices = (try makeContext(), try makeContext())
+        try store.save(may, month: 202_605, in: devices.0)
+        try store.save(may, month: 202_605, in: devices.1)
+        return devices
     }
 
     /// Everything stored for the month, the way the ledger tab's queries hand it to the summary.
@@ -135,19 +200,27 @@ struct ReconciliationSyncTests {
         }
         for row in input.adjustments where row.monthKey == month {
             target.insert(CashAdjustment(
-                id: row.id, monthKey: month, title: row.title, direction: row.direction, amount: row.amount
+                id: row.id, monthKey: month, title: row.title, direction: row.direction, amount: row.amount,
+                sortOrder: row.sortOrder
             ))
         }
         for row in input.savingsItems where row.monthKey == month {
-            target.insert(SavingsItem(id: row.id, monthKey: month, title: row.title, amount: row.amount))
+            target.insert(SavingsItem(
+                id: row.id, monthKey: month, title: row.title, amount: row.amount,
+                sortOrder: row.sortOrder, updatedAt: row.updatedAt
+            ))
         }
         for row in input.cardItems where row.monthKey == month {
             target.insert(CardUsageItem(
-                id: row.id, monthKey: month, title: row.title, amount: row.amount, previousAmount: row.previousAmount
+                id: row.id, monthKey: month, title: row.title, amount: row.amount, previousAmount: row.previousAmount,
+                sortOrder: row.sortOrder, updatedAt: row.updatedAt
             ))
         }
         for row in input.incomeItems where row.monthKey == month {
-            target.insert(IncomeItem(id: row.id, monthKey: month, title: row.title, amount: row.amount))
+            target.insert(IncomeItem(
+                id: row.id, monthKey: month, title: row.title, amount: row.amount,
+                sortOrder: row.sortOrder, updatedAt: row.updatedAt
+            ))
         }
         try target.save()
     }

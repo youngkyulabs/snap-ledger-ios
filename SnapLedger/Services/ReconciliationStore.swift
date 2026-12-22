@@ -83,7 +83,8 @@ struct ReconciliationStore {
         return exportBestEffort(month: month, in: context)
     }
 
-    /// Makes the month's rows match the draft, keeping the row of every item that stays.
+    /// Makes the month's rows match the draft, keeping the rows of every item that stays. Copies of one item are kept:
+    /// two devices that each deleted the other's copy would leave none.
     private func stage(_ draft: ReconciliationDraft, for month: Int, in context: ModelContext) throws {
         guard !draft.isEmpty else {
             try deleteMonth(month, in: context)
@@ -93,14 +94,13 @@ struct ReconciliationStore {
         // Only a month's first save can store carried-over values the user has not touched.
         let prefill = headers.isEmpty ? try carryForwardDraft(for: month, in: context) : ReconciliationDraft()
 
-        if let header = headers.first {
-            if header.note != draft.trimmedNote {
+        if headers.isEmpty {
+            context.insert(MonthlyReconciliation(monthKey: month, note: draft.trimmedNote))
+        } else if headers.first?.note != draft.trimmedNote {
+            for header in headers {
                 header.note = draft.trimmedNote
                 header.updatedAt = .now
             }
-            headers.dropFirst().forEach { context.delete($0) }
-        } else {
-            context.insert(MonthlyReconciliation(monthKey: month, note: draft.trimmedNote))
         }
         try stage(draft.incomes, prefill: prefill.incomes, as: IncomeItem.self, for: month, in: context)
         try stage(draft.cards, prefill: prefill.cards, as: CardUsageItem.self, for: month, in: context)
@@ -117,21 +117,26 @@ struct ReconciliationStore {
         in context: ModelContext
     ) throws {
         let stored = try context.fetch(FetchDescriptor<Row>()).filter { $0.monthKey == month }
-        var unmatched = Dictionary(uniqueKeysWithValues: stored.current(for: month).map { ($0.id, $0) })
-        let currentRows = Set(unmatched.values.map(\.persistentModelID))
+        let current = Dictionary(uniqueKeysWithValues: stored.current(for: month).map { ($0.id, $0.draft) })
+        var copies = Dictionary(grouping: stored, by: \.id)
         for (index, item) in drafts.enumerated() {
             var draft = item
             draft.sortOrder = index
-            if let row = unmatched.removeValue(forKey: draft.id) {
-                if row.draft != draft { row.update(from: draft) }
-            } else {
+            guard let rows = copies.removeValue(forKey: draft.id), var before = current[draft.id] else {
                 let row = Row(draft, monthKey: month)
                 if prefill.contains(item) { row.markPrefilled() }
                 context.insert(row)
+                continue
+            }
+            // A move alone must not make an untouched item look newly edited.
+            before.sortOrder = index
+            if before != draft {
+                rows.forEach { $0.update(from: draft) }
+            } else {
+                rows.filter { $0.sortOrder != index }.forEach { $0.sortOrder = index }
             }
         }
-        let removed = unmatched.values + stored.filter { !currentRows.contains($0.persistentModelID) }
-        removed.forEach { context.delete($0) }
+        copies.values.joined().forEach { context.delete($0) }
     }
 
     /// Best-effort export of reconciliation and budget CSV.
