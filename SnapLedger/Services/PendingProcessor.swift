@@ -185,9 +185,7 @@ struct PendingProcessor {
                 }
                 // Mark as failed if no transactions were extracted
                 pending.state = .failed
-                pending.failureMessage = isText
-                    ? Self.noPaymentSignalTextReason
-                    : Self.noPaymentSignalReason
+                pending.foundNoPayment = true
                 try context.save()
                 return
             }
@@ -226,16 +224,6 @@ struct PendingProcessor {
         } catch {
             log.error("discard save failed: \(String(describing: error))")
         }
-    }
-
-    nonisolated static let noPaymentSignalReason = "이미지에서 결제 정보를 찾지 못했어요."
-    nonisolated static let noPaymentSignalTextReason = "텍스트에서 결제 정보를 찾지 못했어요."
-
-    /// Checks whether failed item is eligible for retry.
-    nonisolated static func isRetryable(failureMessage: String?) -> Bool {
-        guard let failureMessage else { return true }
-        return failureMessage != noPaymentSignalReason
-            && failureMessage != noPaymentSignalTextReason
     }
 
     func makeEntries(

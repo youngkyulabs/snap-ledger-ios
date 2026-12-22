@@ -160,6 +160,7 @@ struct PendingProcessorTests {
 
         #expect(pending.state == .failed)
         #expect(pending.failureMessage != nil)
+        #expect(pending.isRetryable)
         let parsed = try ctx.fetch(FetchDescriptor<ParsedEntry>())
         #expect(parsed.isEmpty)
     }
@@ -359,7 +360,7 @@ struct PendingProcessorTests {
         await processor.process(pending, in: ctx)
 
         #expect(pending.state == .failed)
-        #expect(pending.failureMessage == PendingProcessor.noPaymentSignalReason)
+        #expect(!pending.isRetryable)
         let parsed = try ctx.fetch(FetchDescriptor<ParsedEntry>())
         #expect(parsed.isEmpty)
     }
@@ -453,109 +454,5 @@ struct PendingProcessorReconcileInboxTests {
 
         let pending = try ctx.fetch(FetchDescriptor<PendingImage>())
         #expect(pending.map(\.filename) == ["a.jpg"])
-    }
-}
-
-@Suite
-struct PendingProcessorRetryEligibilityTests {
-    @Test func noPaymentSignalFailureIsNotRetryable() {
-        // No payment signal is deterministic: non-retryable.
-        #expect(PendingProcessor.isRetryable(failureMessage: PendingProcessor.noPaymentSignalReason) == false)
-    }
-
-    @Test func errorFailureIsRetryable() {
-        // System/OCR errors are retryable.
-        #expect(PendingProcessor.isRetryable(failureMessage: "invalidImage") == true)
-    }
-
-    @Test func nilFailureIsRetryable() {
-        // Unknown errors default to retryable.
-        #expect(PendingProcessor.isRetryable(failureMessage: nil) == true)
-    }
-}
-
-@MainActor
-@Suite(.serialized)
-struct PendingProcessorPaymentSignalGateTests {
-    private func makeContainer() throws -> ModelContainer {
-        try ModelContainer(
-            for: PendingImage.self, ParsedEntry.self, SavedEntry.self,
-            MerchantCategory.self, AppSettings.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-        )
-    }
-
-    private func makeInbox() throws -> URL {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("inbox-\(UUID()).d", isDirectory: true)
-        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
-    private func writeFakeImage(_ name: String, in folder: URL) throws -> String {
-        let url = folder.appendingPathComponent(name)
-        try Data([0xFF, 0xD8]).write(to: url)
-        return name
-    }
-
-    @Test func processSkipsExtractionWhenOCRTextHasNoPaymentSignal() async throws {
-        // Gating blocks hallucinated transactions on non-payment images.
-        let ctx = ModelContext(try makeContainer())
-        let inbox = try makeInbox()
-        let filename = try writeFakeImage("landscape.jpg", in: inbox)
-
-        let pending = PendingImage(filename: filename)
-        ctx.insert(pending)
-        try ctx.save()
-
-        let hallucinated = PaymentExtraction(transactions: [
-            PaymentTransaction(
-                date: "2026-05-17", amount: 99999,
-                merchant: "환각가맹점", category: "쇼핑", items: []
-            ),
-        ])
-        let processor = PendingProcessor(
-            inboxURL: inbox,
-            ocrService: StubOCRService(text: "바다와 노을 풍경 사진"),
-            extractionService: StubExtractionService(result: hallucinated),
-            categoryLearner: CategoryLearner()
-        )
-        await processor.process(pending, in: ctx)
-
-        // Non-payment images skip LLM and mark PendingImage as failed.
-        #expect(pending.state == .failed)
-        #expect(pending.failureMessage == PendingProcessor.noPaymentSignalReason)
-        let parsed = try ctx.fetch(FetchDescriptor<ParsedEntry>())
-        #expect(parsed.isEmpty)
-    }
-
-    @Test func processCallsExtractionWhenOCRTextHasPaymentSignal() async throws {
-        // OCR text with payment signals passes gating.
-        let ctx = ModelContext(try makeContainer())
-        let inbox = try makeInbox()
-        let filename = try writeFakeImage("receipt.jpg", in: inbox)
-
-        let pending = PendingImage(filename: filename)
-        ctx.insert(pending)
-        try ctx.save()
-
-        let extraction = PaymentExtraction(transactions: [
-            PaymentTransaction(
-                date: "2026-05-17", amount: 5000,
-                merchant: "스타벅스", category: "카페", items: []
-            ),
-        ])
-        let processor = PendingProcessor(
-            inboxURL: inbox,
-            ocrService: StubOCRService(text: "스타벅스 5,000원 일시불"),
-            extractionService: StubExtractionService(result: extraction),
-            categoryLearner: CategoryLearner()
-        )
-        await processor.process(pending, in: ctx)
-
-        let parsed = try ctx.fetch(FetchDescriptor<ParsedEntry>())
-        #expect(parsed.count == 1)
-        #expect(parsed.first?.merchant == "스타벅스")
-        #expect(parsed.first?.amount == 5000)
     }
 }

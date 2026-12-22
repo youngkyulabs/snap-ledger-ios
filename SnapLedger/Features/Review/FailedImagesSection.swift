@@ -41,7 +41,7 @@ struct FailedImagesSection: View {
 
     @ViewBuilder
     private func row(_ pending: PendingImage) -> some View {
-        let retryable = PendingProcessor.isRetryable(failureMessage: pending.failureMessage)
+        let retryable = pending.isRetryable
         Button {
             onSelect(pending)
         } label: {

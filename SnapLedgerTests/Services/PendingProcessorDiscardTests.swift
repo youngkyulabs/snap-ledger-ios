@@ -73,7 +73,7 @@ struct PendingProcessorDiscardTests {
         await makeProcessor(inbox: inbox, extraction: FailingExtractionService()).process(pending, in: ctx)
 
         #expect(pending.state == .failed)
-        #expect(PendingProcessor.isRetryable(failureMessage: pending.failureMessage))
+        #expect(pending.isRetryable)
         #expect(FileManager.default.fileExists(atPath: inbox.appendingPathComponent(filename).path))
     }
 }

@@ -95,7 +95,7 @@ struct InboxIntentRunner {
             case .done:
                 return .nothingFound
             case .failed:
-                return PendingProcessor.isRetryable(failureMessage: row.failureMessage) ? .failed : .nothingFound
+                return row.isRetryable ? .failed : .nothingFound
             }
         } catch {
             log.error("intent outcome fetch failed: \(String(describing: error))")
