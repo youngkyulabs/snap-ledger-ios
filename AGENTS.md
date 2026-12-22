@@ -129,7 +129,8 @@ SnapLedger/                          # Main app target (synchronized root group)
     ReconciliationDraft.swift        # Editable month state (ReconciliationDraft + item drafts carrying the stored row's id) + upsert by id
     ReconciliationRow.swift          # Row ↔ draft mapping of the 5 item models + current(for:) = the month's rows, one per item id
     ReconciliationStore.swift        # Monthly reconciliation draft load/save/delete, carry-forward, CSV row generation
-                                     #            + loadDraft throws on a failed read, and the view then blocks editing (every save replaces the whole month)
+                                     #            + loadDraft throws on a failed read, and the view then blocks editing (a save compares against what was read)
+                                     #            + saveEdits: the screen loads a month once, so it saves only what changed since then on top of the rows stored now (a synced change to another item stays)
     ReconciliationSummary.swift      # Reconciliation summary calculation (actual spending / recorded spending / discrepancy, isReconciled status) — pure
 
   Storage/                           # File, clipboard, and bookmark IO

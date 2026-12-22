@@ -5,7 +5,7 @@ import SwiftData
 struct ReconciliationStore {
     // MARK: - Load (DB -> Draft)
 
-    /// Loads or carries forward draft state for the given month; a failed read throws, because saving a draft replaces the whole month.
+    /// Loads or carries forward draft state for the given month; a failed read throws, because saving an empty draft deletes the whole month.
     func loadDraft(for month: Int, in context: ModelContext) throws -> ReconciliationDraft {
         let input = try summaryInput(for: month, in: context)
         guard !input.isEmpty else { return try carryForwardDraft(for: month, in: context) }
@@ -78,6 +78,18 @@ struct ReconciliationStore {
         try stage(draft, for: month, in: context)
         try context.save()
         return exportBestEffort(month: month, in: context)
+    }
+
+    /// Saves only what changed since `loaded`, so changes another device synced in meanwhile stay. Returns the month as stored.
+    func saveEdits(
+        _ draft: ReconciliationDraft,
+        since loaded: ReconciliationDraft,
+        month: Int,
+        in context: ModelContext
+    ) throws -> ReconciliationDraft {
+        let stored = try loadDraft(for: month, in: context)
+        try save(draft.applyingEdits(since: loaded, to: stored), month: month, in: context)
+        return try loadDraft(for: month, in: context)
     }
 
     /// Makes the month's rows match the draft, keeping the rows of every item that stays. Copies of one item are kept:
