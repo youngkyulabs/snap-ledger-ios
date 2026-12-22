@@ -59,7 +59,7 @@ struct ExtractionServiceSourceClampTests {
     }
 
     @Test func clampedSourceDropsItems() {
-        let result = Service.dropPartialItems(receipt(itemCount: 2), sourceClamped: true)
+        let result = ExtractionRules.dropPartialItems(receipt(itemCount: 2), sourceClamped: true)
 
         #expect(result.transactions.first?.items.isEmpty == true)
         #expect(result.transactions.first?.amount == 49_200)
@@ -68,7 +68,7 @@ struct ExtractionServiceSourceClampTests {
     @Test func itemsAtCapAreDropped() {
         let extraction = receipt(itemCount: PaymentTransaction.maximumItems)
 
-        let result = Service.dropPartialItems(extraction, sourceClamped: false)
+        let result = ExtractionRules.dropPartialItems(extraction, sourceClamped: false)
 
         #expect(result.transactions.first?.items.isEmpty == true)
     }
@@ -76,7 +76,7 @@ struct ExtractionServiceSourceClampTests {
     @Test func completeItemsAreKept() {
         let extraction = receipt(itemCount: 2)
 
-        #expect(Service.dropPartialItems(extraction, sourceClamped: false) == extraction)
+        #expect(ExtractionRules.dropPartialItems(extraction, sourceClamped: false) == extraction)
     }
 
     private func receipt(itemCount: Int) -> PaymentExtraction {

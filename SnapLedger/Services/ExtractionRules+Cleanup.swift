@@ -1,6 +1,6 @@
 import Foundation
 
-extension FoundationModelsExtractionService {
+extension ExtractionRules {
     /// Clears the whole breakdown when any item copies a placeholder, since a partial one no longer adds up to the total.
     static func droppingExampleItems(_ trans: PaymentTransaction) -> PaymentTransaction {
         let leaked = trans.items.contains {
@@ -60,7 +60,7 @@ extension FoundationModelsExtractionService {
         let merchant = trans.merchant.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
         var t = trans
-        if merchant.isEmpty || isCardIssuerName(merchant) {
+        if merchant.isEmpty || PaymentText.isCardIssuerName(merchant) {
             guard item.amount == trans.amount else { return trans }
             if !isStatusLabel(name) { t.merchant = name }
         } else if !(name.isEmpty || namesOverlap(merchant, name)) {
@@ -95,5 +95,31 @@ extension FoundationModelsExtractionService {
             let undated = t.date.trimmingCharacters(in: .whitespaces).isEmpty
             return !transactions.contains { isNamed($0) && $0.amount == t.amount && (undated || $0.date == t.date) }
         }
+    }
+
+    /// Drops item breakdowns that may be incomplete, so each receipt saves as one entry at its total.
+    static func dropPartialItems(_ extraction: PaymentExtraction, sourceClamped: Bool) -> PaymentExtraction {
+        PaymentExtraction(transactions: extraction.transactions.map { trans in
+            guard sourceClamped || trans.items.count >= PaymentTransaction.maximumItems else {
+                return trans
+            }
+            var t = trans
+            t.items = []
+            return t
+        })
+    }
+
+    /// Whether a merchant answer is the cardholder or the card product on a notification's greeting line, such as
+    /// "김민준" or "현대 Z work" in "김민준 님, 현대 Z work 승인". Spacing and the "*" of masked names are ignored;
+    /// a name followed by "님에게" or "님이", or in text without a card approval, is a transfer's other party.
+    static func isCardholderGreeting(_ merchant: String, sourceText: String?) -> Bool {
+        guard let sourceText, PaymentText.cardApprovalWords.contains(where: sourceText.contains) else { return false }
+        var letters = merchant.filter { !$0.isWhitespace && $0 != "*" }
+        if letters.hasSuffix("님") { letters.removeLast() }
+        guard !letters.isEmpty else { return false }
+        let name = letters.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: #"[\s*]*"#)
+        let pattern = #"\#(name)[\s*]*님(?![가-힣])|님[\s,]*\#(name)\s*승인"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return false }
+        return regex.firstMatch(in: sourceText, range: NSRange(location: 0, length: (sourceText as NSString).length)) != nil
     }
 }

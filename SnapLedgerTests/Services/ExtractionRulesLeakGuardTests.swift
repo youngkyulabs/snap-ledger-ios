@@ -4,7 +4,7 @@ import Testing
 
 /// Verifies placeholder guards preventing prompt example leakage.
 @MainActor
-struct ExtractionServiceLeakGuardTests {
+struct ExtractionRulesLeakGuardTests {
     private let defaultCategories = AppSettings.defaultPresets
 
     // MARK: - Prompt Placeholders
@@ -44,7 +44,7 @@ struct ExtractionServiceLeakGuardTests {
                 category: "4. 생활・쇼핑", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.isEmpty)
     }
 
@@ -57,7 +57,7 @@ struct ExtractionServiceLeakGuardTests {
                     category: "", items: []
                 ),
             ])
-            let out = FoundationModelsExtractionService.normalize(input)
+            let out = ExtractionRules.normalize(input)
             #expect(out.transactions.isEmpty, "\(merchant) should be dropped")
         }
     }
@@ -73,7 +73,7 @@ struct ExtractionServiceLeakGuardTests {
                 ]
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.count == 1)
         #expect(out.transactions.first?.merchant == "어떤가게")
         #expect(out.transactions.first?.amount == 7777)
@@ -88,7 +88,7 @@ struct ExtractionServiceLeakGuardTests {
                 category: "카페", items: [PaymentLineItem(name: "예시품목", amount: 5800)]
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.count == 1)
         #expect(out.transactions.first?.merchant == "스타벅스 강남점")
         #expect(out.transactions.first?.amount == 5800)
@@ -107,7 +107,7 @@ struct ExtractionServiceLeakGuardTests {
                 ]
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.count == 1)
         #expect(out.transactions.first?.amount == 49200)
         #expect(out.transactions.first?.items.isEmpty == true)
@@ -124,7 +124,7 @@ struct ExtractionServiceLeakGuardTests {
                 category: "4. 생활・쇼핑", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.count == 1)
         #expect(out.transactions[0].merchant == "다이소")
     }
@@ -137,7 +137,7 @@ struct ExtractionServiceLeakGuardTests {
                 category: "", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.count == 1)
         #expect(out.transactions[0].merchant == "한국예시상호연구소")
     }

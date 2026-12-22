@@ -4,11 +4,11 @@ import Testing
 
 /// Verifies that the cardholder's name and card product on a notification's greeting line are not kept as the merchant.
 @MainActor
-struct ExtractionServiceCardholderTests {
+struct ExtractionRulesCardholderTests {
     private let notification = "김민준 님, 현대 Z work 승인 \n8,640원 일시불, 12/2 20:27 \n네이버페이 \n누적867,767원"
 
     private func normalizedMerchant(_ merchant: String, source: String, items: [PaymentLineItem] = []) -> String? {
-        FoundationModelsExtractionService.normalize(
+        ExtractionRules.normalize(
             PaymentExtraction(transactions: [
                 PaymentTransaction(date: "2026-12-02", amount: 8640, merchant: merchant, category: "", items: items),
             ]),

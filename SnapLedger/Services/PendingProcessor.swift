@@ -295,7 +295,7 @@ struct PendingProcessor {
 
     /// Noon of the extracted day in the user's calendar, so the entry stays on that day in any time zone.
     static func parseDate(_ string: String, calendar: Calendar = .current) -> Date? {
-        guard let parts = FoundationModelsExtractionService.dateParts(string) else { return nil }
+        guard let parts = ExtractionRules.dateParts(string) else { return nil }
         let components = DateComponents(year: parts.year, month: parts.month, day: parts.day, hour: 12)
         guard components.isValidDate(in: calendar) else { return nil }
         return calendar.date(from: components)

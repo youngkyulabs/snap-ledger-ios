@@ -19,9 +19,9 @@ fi
 app="$out/app"
 rm -rf "$app"
 mkdir -p "$app"
-# Every ExtractionService extension file, so new ones are picked up without editing this list.
-cp "$services"/ExtractionService*.swift "$app/"
-for name in OCRLayout PaymentExtraction Int+ZeroPadded CandidateHeuristics CandidateAutoFill CategoryValidation \
+# Every ExtractionService and ExtractionRules file, so new ones are picked up without editing this list.
+cp "$services"/ExtractionService*.swift "$services"/ExtractionRules*.swift "$app/"
+for name in OCRLayout PaymentText PaymentExtraction Int+ZeroPadded CandidateHeuristics CandidateAutoFill CategoryValidation \
     OCRService ResumeOnce; do
     if [ -f "$services/$name.swift" ]; then
         cp "$services/$name.swift" "$app/"

@@ -153,9 +153,9 @@ enum CandidateHeuristics {
     /// that line or the two lines below it. On a card approval's amount line, a date or time that names nothing
     /// takes the line between it and the amount, or else the line below it.
     static func anchoredMerchant(amount: Int, lines: [String]) -> String? {
-        for index in amountLineIndices(amount: amount, lines: lines) {
+        for index in PaymentText.amountLineIndices(amount: amount, lines: lines) {
             if let name = easyPayName(lines[index]) { return name }
-            let isApproval = FoundationModelsExtractionService.cardApprovalWords.contains(where: lines[index].contains)
+            let isApproval = PaymentText.cardApprovalWords.contains(where: lines[index].contains)
             for next in index..<min(index + 3, lines.count) where containsMatch(dateOrTimeInLine, in: lines[next]) {
                 if let name = trailingName(lines[next]) { return name }
                 guard isApproval else { continue }
@@ -180,19 +180,6 @@ enum CandidateHeuristics {
         return name
     }
 
-    /// Indices of the lines that show the amount, written as "8,640" or "8640원".
-    static func amountLineIndices(amount: Int, lines: [String]) -> [Int] {
-        guard amount > 0 else { return [] }
-        let digits = String(amount)
-        var grouped = ""
-        for (offset, digit) in digits.enumerated() {
-            if offset > 0, (digits.count - offset).isMultiple(of: 3) { grouped.append(",") }
-            grouped.append(digit)
-        }
-        let amountPattern = try? NSRegularExpression(pattern: "(?<![\\d,])(?:\(grouped)(?!,?\\d)|\(digits)(?=\\s*원))")
-        return lines.indices.filter { containsMatch(amountPattern, in: lines[$0]) }
-    }
-
     /// Cuts a name before a running total or an amount and trims it; nil when nothing merchant-like is left.
     private static func cleanedName(_ raw: String) -> String? {
         var name = raw
@@ -215,7 +202,7 @@ enum CandidateHeuristics {
     private static func isMerchantLike(_ text: String) -> Bool {
         // Bracketed text is a payment method label.
         if text.count > 30 || text.hasPrefix("[") || !text.contains(where: \.isLetter) { return false }
-        if FoundationModelsExtractionService.isCardIssuerName(text) { return false }
+        if PaymentText.isCardIssuerName(text) { return false }
         if containsMatch(amountInLine, in: text) || containsMatch(weekdayOnly, in: text) { return false }
         return !merchantExcludeKeywords.contains { text.contains($0) }
     }

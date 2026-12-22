@@ -1,6 +1,7 @@
 import Foundation
 
-extension FoundationModelsExtractionService {
+/// What payment text looks like: card issuer names, approval words, and the lines that show an amount.
+enum PaymentText {
     /// Known card issuer prefixes for filtering merchant field.
     static let cardIssuerPrefixes: [String] = [
         "현대카드", "신한카드", "삼성카드", "BC카드", "비씨카드",
@@ -16,20 +17,6 @@ extension FoundationModelsExtractionService {
         "신한 SOL페이", "신한SOL페이", "SOL페이", "KB PAY", "KB페이",
     ]
 
-    /// Whether a merchant answer is the cardholder or the card product on a notification's greeting line, such as
-    /// "김민준" or "현대 Z work" in "김민준 님, 현대 Z work 승인". Spacing and the "*" of masked names are ignored;
-    /// a name followed by "님에게" or "님이", or in text without a card approval, is a transfer's other party.
-    static func isCardholderGreeting(_ merchant: String, sourceText: String?) -> Bool {
-        guard let sourceText, cardApprovalWords.contains(where: sourceText.contains) else { return false }
-        var letters = merchant.filter { !$0.isWhitespace && $0 != "*" }
-        if letters.hasSuffix("님") { letters.removeLast() }
-        guard !letters.isEmpty else { return false }
-        let name = letters.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: #"[\s*]*"#)
-        let pattern = #"\#(name)[\s*]*님(?![가-힣])|님[\s,]*\#(name)\s*승인"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return false }
-        return regex.firstMatch(in: sourceText, range: NSRange(location: 0, length: (sourceText as NSString).length)) != nil
-    }
-
     /// Words that mark a card approval notification.
     static let cardApprovalWords = ["승인", "일시불", "할부"]
 
@@ -37,5 +24,22 @@ extension FoundationModelsExtractionService {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         return cardIssuerPrefixes.contains { trimmed.hasPrefix($0) }
             || cardIssuerShortNames.contains(trimmed.uppercased())
+    }
+
+    /// Indices of the lines that show the amount, written as "8,640" or "8640원".
+    static func amountLineIndices(amount: Int, lines: [String]) -> [Int] {
+        guard amount > 0 else { return [] }
+        let digits = String(amount)
+        var grouped = ""
+        for (offset, digit) in digits.enumerated() {
+            if offset > 0, (digits.count - offset).isMultiple(of: 3) { grouped.append(",") }
+            grouped.append(digit)
+        }
+        let amountPattern = try? NSRegularExpression(pattern: "(?<![\\d,])(?:\(grouped)(?!,?\\d)|\(digits)(?=\\s*원))")
+        guard let amountPattern else { return [] }
+        return lines.indices.filter { index in
+            let range = NSRange(location: 0, length: (lines[index] as NSString).length)
+            return amountPattern.firstMatch(in: lines[index], range: range) != nil
+        }
     }
 }
