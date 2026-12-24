@@ -87,9 +87,12 @@ struct ReconciliationStore {
         month: Int,
         in context: ModelContext
     ) throws -> ReconciliationDraft {
-        let stored = try loadDraft(for: month, in: context)
-        try save(draft.applyingEdits(since: loaded, to: stored), month: month, in: context)
-        return try loadDraft(for: month, in: context)
+        // With no stored rows, `loadDraft` would carry last month's items over again.
+        let hasRows = try !summaryInput(for: month, in: context).isEmpty
+        let stored = hasRows ? try loadDraft(for: month, in: context) : loaded
+        let merged = stored.applyingEdits(from: loaded, to: draft)
+        try save(merged, month: month, in: context)
+        return merged.isEmpty ? merged : try loadDraft(for: month, in: context)
     }
 
     /// Makes the month's rows match the draft, keeping the rows of every item that stays. Copies of one item are kept:
@@ -125,7 +128,7 @@ struct ReconciliationStore {
         for month: Int,
         in context: ModelContext
     ) throws {
-        let stored = try context.fetch(FetchDescriptor<Row>()).filter { $0.monthKey == month }
+        let stored = try storedRows(Row.self, for: month, in: context)
         let current = Dictionary(uniqueKeysWithValues: stored.current(for: month).map { ($0.id, $0.draft) })
         var copies = Dictionary(grouping: stored, by: \.id)
         for (index, item) in drafts.enumerated() {
@@ -222,20 +225,21 @@ struct ReconciliationStore {
 
     /// Deletes all reconciliation and item records for the month; every table is read first, so a failed read stages nothing.
     func deleteMonth(_ month: Int, in context: ModelContext) throws {
-        let reconciliations = try context.fetch(FetchDescriptor<MonthlyReconciliation>()).filter { $0.monthKey == month }
-        let rows: [any PersistentModel] = try rows(AccountMonthlyBalance.self, for: month, in: context)
-            + rows(CashAdjustment.self, for: month, in: context)
-            + rows(SavingsItem.self, for: month, in: context)
-            + rows(CardUsageItem.self, for: month, in: context)
-            + rows(IncomeItem.self, for: month, in: context)
-        reconciliations.forEach { context.delete($0) }
-        rows.forEach { context.delete($0) }
+        let tables: [[any PersistentModel]] = [
+            try headers(for: month, in: context),
+            try storedRows(AccountMonthlyBalance.self, for: month, in: context),
+            try storedRows(CashAdjustment.self, for: month, in: context),
+            try storedRows(SavingsItem.self, for: month, in: context),
+            try storedRows(CardUsageItem.self, for: month, in: context),
+            try storedRows(IncomeItem.self, for: month, in: context),
+        ]
+        tables.joined().forEach { context.delete($0) }
     }
 
     /// Every stored row of the month, duplicate copies included.
-    private func rows<Row: ReconciliationRow>(
+    private func storedRows<Row: ReconciliationRow>(
         _: Row.Type, for month: Int, in context: ModelContext
-    ) throws -> [any PersistentModel] {
+    ) throws -> [Row] {
         try context.fetch(FetchDescriptor<Row>()).filter { $0.monthKey == month }
     }
 }

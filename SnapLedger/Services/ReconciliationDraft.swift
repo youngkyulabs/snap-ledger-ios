@@ -22,15 +22,15 @@ struct ReconciliationDraft: Equatable {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    /// `stored` with this draft's changes since `loaded` applied; an item changed on both sides takes this draft's value.
-    func applyingEdits(since loaded: ReconciliationDraft, to stored: ReconciliationDraft) -> ReconciliationDraft {
+    /// This stored month with the changes from `loaded` to `edited` applied; an item changed on both sides takes the edited value.
+    func applyingEdits(from loaded: ReconciliationDraft, to edited: ReconciliationDraft) -> ReconciliationDraft {
         ReconciliationDraft(
-            incomes: incomes.applyingEdits(since: loaded.incomes, to: stored.incomes),
-            cards: cards.applyingEdits(since: loaded.cards, to: stored.cards),
-            savings: savings.applyingEdits(since: loaded.savings, to: stored.savings),
-            note: note == loaded.note ? stored.note : note,
-            balances: balances.applyingEdits(since: loaded.balances, to: stored.balances),
-            adjustments: adjustments.applyingEdits(since: loaded.adjustments, to: stored.adjustments)
+            incomes: incomes.applyingEdits(from: loaded.incomes, to: edited.incomes),
+            cards: cards.applyingEdits(from: loaded.cards, to: edited.cards),
+            savings: savings.applyingEdits(from: loaded.savings, to: edited.savings),
+            note: edited.note == loaded.note ? note : edited.note,
+            balances: balances.applyingEdits(from: loaded.balances, to: edited.balances),
+            adjustments: adjustments.applyingEdits(from: loaded.adjustments, to: edited.adjustments)
         )
     }
 
@@ -108,25 +108,26 @@ extension Array where Element: ReconciliationItemDraft {
         }
     }
 
-    func applyingEdits(since loaded: [Element], to stored: [Element]) -> [Element] {
+    /// These stored items with the changes from `loaded` to `edited` applied.
+    func applyingEdits(from loaded: [Element], to edited: [Element]) -> [Element] {
         let loadedByID = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
-        let editedByID = Dictionary(uniqueKeysWithValues: map { ($0.id, $0) })
-        let storedIDs = Set(stored.map(\.id))
+        let editedByID = Dictionary(uniqueKeysWithValues: edited.map { ($0.id, $0) })
+        let storedIDs = Set(map(\.id))
 
-        var result = stored.compactMap { item in
-            guard let edited = editedByID[item.id] else {
-                // Missing here: added elsewhere, or removed here.
+        var result = compactMap { item in
+            guard let edit = editedByID[item.id] else {
+                // Not in `edited`: added on another device, or removed here.
                 return loadedByID[item.id] == nil ? item : nil
             }
-            return edited == loadedByID[item.id] ? item : edited
+            return edit == loadedByID[item.id] ? item : edit
         }
         // Added here, or edited here after another device removed it.
-        result += filter { !storedIDs.contains($0.id) && $0 != loadedByID[$0.id] }
+        result += edited.filter { !storedIDs.contains($0.id) && $0 != loadedByID[$0.id] }
 
         let keptOrder = loaded.map(\.id).filter { editedByID[$0] != nil }
-        guard map(\.id).filter({ loadedByID[$0] != nil }) != keptOrder else { return result }
+        guard edited.map(\.id).filter({ loadedByID[$0] != nil }) != keptOrder else { return result }
         // Moved here: this order first, then items only the other device has.
         let resultByID = Dictionary(uniqueKeysWithValues: result.map { ($0.id, $0) })
-        return compactMap { resultByID[$0.id] } + result.filter { editedByID[$0.id] == nil }
+        return edited.compactMap { resultByID[$0.id] } + result.filter { editedByID[$0.id] == nil }
     }
 }

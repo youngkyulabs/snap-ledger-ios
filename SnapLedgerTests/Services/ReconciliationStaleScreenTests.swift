@@ -95,6 +95,24 @@ struct ReconciliationStaleScreenTests {
         #expect(result.incomes.map(\.title) == ["부수입", "월급", "보너스"])
     }
 
+    /// An empty month stores nothing, which must not bring last month's items back to the open screen.
+    @Test func removingEveryCarriedOverItemLeavesTheMonthEmpty() throws {
+        let context = try makeContext()
+        try store.save(ReconciliationDraft(incomes: [income("월급"), income("부수입")]), month: 202_605, in: context)
+        var loaded = try store.loadDraft(for: month, in: context)
+        for _ in 0..<2 {
+            var edited = loaded
+            edited.incomes.removeFirst()
+            loaded = try store.saveEdits(edited, since: loaded, month: month, in: context)
+        }
+        #expect(loaded.isEmpty)
+
+        var edited = loaded
+        edited.incomes.append(income("환급"))
+        let result = try store.saveEdits(edited, since: loaded, month: month, in: context)
+        #expect(result.incomes.map(\.title) == ["환급"])
+    }
+
     /// Nothing is stored for a new month yet, so an edit saves the carried-over items along with it.
     @Test func firstEditOfAMonthSavesCarriedOverItems() throws {
         let context = try makeContext()
