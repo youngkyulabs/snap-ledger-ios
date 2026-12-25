@@ -144,7 +144,11 @@ struct Probe {
         let ocrDir = corpus.appendingPathComponent("ocr")
         try FileManager.default.createDirectory(at: ocrDir, withIntermediateDirectories: true)
         for c in cases {
-            let text = try await ocr.recognize(imageURL: corpus.appendingPathComponent(c.file))
+            let file = corpus.appendingPathComponent(c.file)
+            // Shared text skips OCR, as in the app.
+            let text = c.file.hasSuffix(".txt")
+                ? try String(contentsOf: file, encoding: .utf8)
+                : try await ocr.recognize(imageURL: file)
             texts[c.id] = text
             try text.write(to: ocrDir.appendingPathComponent("\(c.id).txt"), atomically: true, encoding: .utf8)
         }
