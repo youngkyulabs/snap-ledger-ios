@@ -89,7 +89,7 @@ struct HistoryView: View {
         .sheet(item: $editingEntry) { entry in
             SavedEntryEditorView(entry: entry)
         }
-        .reorderFailureAlert($reorderError)
+        .messageAlert("순서 변경 실패", message: $reorderError)
     }
 
     private func moveEntries(in day: HistoryGrouping.DayGroup, from source: IndexSet, to destination: Int) {
@@ -232,24 +232,7 @@ enum EntryReorderAction {
             try SaveCoordinator(categoryLearner: CategoryLearner())
                 .reorder(reordered, in: context)
         } catch {
-            onError((error as? any LocalizedError)?.errorDescription ?? error.localizedDescription)
-        }
-    }
-}
-
-extension View {
-    func reorderFailureAlert(_ message: Binding<String?>) -> some View {
-        alert(
-            "순서 변경 실패",
-            isPresented: Binding(
-                get: { message.wrappedValue != nil },
-                set: { if !$0 { message.wrappedValue = nil } }
-            ),
-            presenting: message.wrappedValue
-        ) { _ in
-            Button("확인", role: .cancel) { message.wrappedValue = nil }
-        } message: { text in
-            Text(text)
+            onError(error.localizedDescription)
         }
     }
 }

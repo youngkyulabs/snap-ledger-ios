@@ -22,12 +22,7 @@ enum SampleDataLaunchSeeding {
         }
         do {
             try SampleDataSeeder().seed(into: context)
-            let settings = try context.fetch(FetchDescriptor<AppSettings>()).first ?? {
-                let created = AppSettings()
-                context.insert(created)
-                return created
-            }()
-            settings.hasCompletedOnboarding = true
+            try AppSettings.fetchOrCreate(in: context).hasCompletedOnboarding = true
             try context.save()
             return true
         } catch {

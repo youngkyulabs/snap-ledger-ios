@@ -98,4 +98,15 @@ struct PendingProcessorCleanupTests {
         #expect(FileManager.default.fileExists(atPath: inbox.appendingPathComponent(filename).path))
         #expect(try ctx.fetch(FetchDescriptor<PendingImage>()).count == 1)
     }
+
+    @Test func deletesOnlyDismissedEntries() throws {
+        let ctx = ModelContext(try makeContainer())
+        ctx.insert(ParsedEntry(date: .now, amount: 1, merchant: "저장함", status: .dismissed))
+        ctx.insert(ParsedEntry(date: .now, amount: 2, merchant: "검토 중"))
+        try ctx.save()
+
+        try PendingProcessor.deleteDismissedEntries(in: ctx)
+
+        #expect(try ctx.fetch(FetchDescriptor<ParsedEntry>()).map(\.merchant) == ["검토 중"])
+    }
 }

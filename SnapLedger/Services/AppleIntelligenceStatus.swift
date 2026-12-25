@@ -7,12 +7,6 @@ enum AppleIntelligenceStatus: Equatable, CaseIterable {
     case deviceNotEligible
     case modelNotReady
 
-    enum Severity {
-        case success
-        case warning
-        case info
-    }
-
     static var current: AppleIntelligenceStatus {
         switch SystemLanguageModel.default.availability {
         case .available:
@@ -81,14 +75,6 @@ enum AppleIntelligenceStatus: Equatable, CaseIterable {
         case .available: return "checkmark.seal.fill"
         case .modelNotReady: return "arrow.down.circle.fill"
         case .appleIntelligenceOff, .deviceNotEligible: return "exclamationmark.triangle.fill"
-        }
-    }
-
-    var severity: Severity {
-        switch self {
-        case .available: return .success
-        case .modelNotReady: return .info
-        case .appleIntelligenceOff, .deviceNotEligible: return .warning
         }
     }
 

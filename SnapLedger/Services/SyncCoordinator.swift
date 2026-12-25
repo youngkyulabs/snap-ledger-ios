@@ -6,7 +6,7 @@ import SwiftData
 struct SyncCoordinator {
     /// Checks whether storage folder bookmark is reachable.
     func isFolderReachable(in context: ModelContext) -> Bool? {
-        guard let settings = try? CSVFolderAccess.fetchOrCreateSettings(in: context),
+        guard let settings = try? AppSettings.fetchOrCreate(in: context),
               let bookmark = settings.csvFolderBookmark else {
             return nil
         }

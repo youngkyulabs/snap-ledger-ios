@@ -29,21 +29,8 @@ struct SettingsView: View {
 
     private static let feedbackEmail = "youngkyulabs@gmail.com"
 
-    private static let appDisplayName: String = {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "SnapLedger"
-    }()
-
-    private var settings: AppSettings {
-        if let existing = settingsList.first {
-            return existing
-        }
-        let new = AppSettings()
-        modelContext.insert(new)
-        try? modelContext.save()
-        return new
-    }
+    /// Created at launch, so nil only if the store could not be prepared.
+    private var settings: AppSettings? { settingsList.first }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -87,18 +74,7 @@ struct SettingsView: View {
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
             .navigationTitle("설정")
-            .alert(
-                "폴더 변경 실패",
-                isPresented: Binding(
-                    get: { folderError != nil },
-                    set: { if !$0 { folderError = nil } }
-                ),
-                presenting: folderError
-            ) { _ in
-                Button("확인", role: .cancel) { folderError = nil }
-            } message: { message in
-                Text(message)
-            }
+            .messageAlert("폴더 변경 실패", message: $folderError)
             .alert("메일 앱 열기 실패", isPresented: $feedbackFallbackShown) {
                 Button("확인", role: .cancel) { }
             }
@@ -106,13 +82,10 @@ struct SettingsView: View {
                 Button("설정 열기") { openSystemSettingsURL() }
                 Button("취소", role: .cancel) { }
             } message: {
-                Text("알림을 받으려면 설정 → \(Self.appDisplayName) → 알림에서 켜 주세요.")
+                Text("알림을 받으려면 설정 → \(Bundle.main.displayName) → 알림에서 켜 주세요.")
             }
             #if DEBUG
-            .alert("샘플 데이터", isPresented: Binding(
-                get: { sampleDataAlert != nil },
-                set: { if !$0 { sampleDataAlert = nil } }
-            )) {
+            .alert("샘플 데이터", isPresented: $sampleDataAlert.isPresent()) {
                 Button("확인", role: .cancel) {}
             } message: {
                 Text(sampleDataAlert ?? "")
@@ -171,13 +144,13 @@ struct SettingsView: View {
     }
 
     private var hasFolder: Bool {
-        settings.csvFolderBookmark != nil
+        settings?.csvFolderBookmark != nil
     }
 
     private var reminderSection: some View {
         Section {
             Toggle("검토 알림", isOn: reminderEnabledBinding)
-            if settings.reminderEnabled {
+            if settings?.reminderEnabled == true {
                 DatePicker(
                     "알림 시각",
                     selection: reminderTimeBinding,
@@ -185,7 +158,7 @@ struct SettingsView: View {
                 )
             }
         } footer: {
-            if settings.reminderEnabled {
+            if settings?.reminderEnabled == true {
                 Text("매일 이 시각에 검토할 항목 알림을 보내요.")
             }
         }
@@ -193,10 +166,10 @@ struct SettingsView: View {
 
     private var reminderEnabledBinding: Binding<Bool> {
         Binding(
-            get: { settings.reminderEnabled },
+            get: { settings?.reminderEnabled ?? false },
             set: { newValue in
                 withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
-                    settings.reminderEnabled = newValue
+                    settings?.reminderEnabled = newValue
                 }
                 try? modelContext.save()
                 if newValue {
@@ -225,7 +198,7 @@ struct SettingsView: View {
 
     private func rollbackReminder() {
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
-            settings.reminderEnabled = false
+            settings?.reminderEnabled = false
         }
         try? modelContext.save()
         notificationPermissionDeniedAlert = true
@@ -239,16 +212,9 @@ struct SettingsView: View {
 
     private var reminderTimeBinding: Binding<Date> {
         Binding(
-            get: {
-                var components = DateComponents()
-                components.hour = settings.reminderHour
-                components.minute = settings.reminderMinute
-                return Calendar.current.date(from: components) ?? .now
-            },
+            get: { settings?.reminderTime ?? .now },
             set: { newValue in
-                let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-                settings.reminderHour = components.hour ?? settings.reminderHour
-                settings.reminderMinute = components.minute ?? settings.reminderMinute
+                settings?.reminderTime = newValue
                 try? modelContext.save()
             }
         )
@@ -259,7 +225,7 @@ struct SettingsView: View {
         return Section {
             HStack(spacing: 10) {
                 Image(systemName: status.iconSystemName)
-                    .foregroundStyle(color(for: status.severity))
+                    .foregroundStyle(status.iconColor)
                 Text(status.shortLabel)
             }
             if status.offersSystemSettingsLink {
@@ -274,14 +240,6 @@ struct SettingsView: View {
             Text("자동 추출")
         } footer: {
             Text(status.detailMessage)
-        }
-    }
-
-    private func color(for severity: AppleIntelligenceStatus.Severity) -> Color {
-        switch severity {
-        case .success: return .green
-        case .warning: return .orange
-        case .info: return .blue
         }
     }
 
@@ -318,11 +276,12 @@ struct SettingsView: View {
     }
 
     private func currentFolderName() -> String? {
-        guard let data = settings.csvFolderBookmark else { return nil }
+        guard let data = settings?.csvFolderBookmark else { return nil }
         return (try? BookmarkStore.resolve(data).url.lastPathComponent)
     }
 
     private func handlePickedFolder(_ url: URL) {
+        guard let settings else { return }
         do {
             try FolderBookmarkHelper.apply(url: url, to: settings, context: modelContext)
             folderError = nil

@@ -47,30 +47,8 @@ struct FileSyncView: View {
             FolderPicker(onPick: handlePickedFolder)
                 .ignoresSafeArea()
         }
-        .alert(
-            "내보내기",
-            isPresented: Binding(
-                get: { resultMessage != nil },
-                set: { if !$0 { resultMessage = nil } }
-            ),
-            presenting: resultMessage
-        ) { _ in
-            Button("확인", role: .cancel) { resultMessage = nil }
-        } message: { message in
-            Text(message)
-        }
-        .alert(
-            "폴더 변경 실패",
-            isPresented: Binding(
-                get: { folderError != nil },
-                set: { if !$0 { folderError = nil } }
-            ),
-            presenting: folderError
-        ) { _ in
-            Button("확인", role: .cancel) { folderError = nil }
-        } message: { message in
-            Text(message)
-        }
+        .messageAlert("내보내기", message: $resultMessage)
+        .messageAlert("폴더 변경 실패", message: $folderError)
         .confirmationDialog(
             "기록이 없는 달의 파일 \(staleCount)개",
             isPresented: $confirmingPrune,
@@ -149,7 +127,7 @@ struct FileSyncView: View {
                     ? "앱의 모든 지출·정산을 폴더로 내보내고, 기록이 없는 달의 파일을 삭제했어요."
                     : "앱의 모든 지출·정산을 폴더로 내보냈어요."
             } catch {
-                resultMessage = (error as? any LocalizedError)?.errorDescription ?? error.localizedDescription
+                resultMessage = error.localizedDescription
             }
         }
     }

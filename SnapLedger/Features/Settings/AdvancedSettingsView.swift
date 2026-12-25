@@ -7,16 +7,6 @@ struct AdvancedSettingsView: View {
     @Query private var settingsList: [AppSettings]
     @FocusState private var guideFocused: Bool
 
-    private var settings: AppSettings {
-        if let existing = settingsList.first {
-            return existing
-        }
-        let new = AppSettings()
-        modelContext.insert(new)
-        try? modelContext.save()
-        return new
-    }
-
     var body: some View {
         ScrollViewReader { proxy in
             Form {
@@ -26,19 +16,7 @@ struct AdvancedSettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             .overlay(alignment: .bottom) {
                 if guideFocused {
-                    HStack {
-                        Spacer()
-                        Button {
-                            guideFocused = false
-                        } label: {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                                .padding(4)
-                        }
-                        .buttonStyle(.glass)
-                        .accessibilityLabel("키보드 닫기")
-                    }
-                    .padding(.vertical, 8)
-                    .padding(.horizontal)
+                    KeyboardDismissButton { guideFocused = false }
                 }
             }
             .navigationTitle("고급 설정")
@@ -67,9 +45,9 @@ struct AdvancedSettingsView: View {
 
     private var extractionGuideBinding: Binding<String> {
         Binding(
-            get: { settings.customExtractionGuide },
+            get: { settingsList.first?.customExtractionGuide ?? "" },
             set: { newValue in
-                settings.customExtractionGuide = newValue
+                settingsList.first?.customExtractionGuide = newValue
                 try? modelContext.save()
             }
         )

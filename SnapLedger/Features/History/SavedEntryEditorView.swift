@@ -59,9 +59,9 @@ struct SavedEntryEditorView: View {
                         .submitLabel(.done)
                         .onSubmit { focusedField = nil }
                         .id(Field.category)
-                    presetChips
+                    ChipRow(values: presets, selection: category, title: { $0 }, select: { category = $0 })
                     if isOffPreset {
-                        offPresetWarning
+                        OffPresetWarning()
                             .transition(.opacity)
                     }
                 }
@@ -87,19 +87,7 @@ struct SavedEntryEditorView: View {
             .scrollDismissesKeyboard(.interactively)
             .overlay(alignment: .bottom) {
                 if focusedField != nil {
-                    HStack {
-                        Spacer()
-                        Button {
-                            focusedField = nil
-                        } label: {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                                .padding(4)
-                        }
-                        .buttonStyle(.glass)
-                        .accessibilityLabel("키보드 닫기")
-                    }
-                    .padding(.vertical, 8)
-                    .padding(.horizontal)
+                    KeyboardDismissButton { focusedField = nil }
                 }
             }
             .toolbar {
@@ -113,18 +101,7 @@ struct SavedEntryEditorView: View {
             }
             .navigationTitle("편집")
             .navigationBarTitleDisplayMode(.inline)
-            .alert(
-                "저장 실패",
-                isPresented: Binding(
-                    get: { saveError != nil },
-                    set: { if !$0 { saveError = nil } }
-                ),
-                presenting: saveError
-            ) { _ in
-                Button("확인", role: .cancel) { saveError = nil }
-            } message: { message in
-                Text(message)
-            }
+            .messageAlert("저장 실패", message: $saveError)
             .alert(
                 "이 항목을 삭제할까요?",
                 isPresented: $showDeleteConfirm
@@ -159,63 +136,6 @@ struct SavedEntryEditorView: View {
         )
     }
 
-    private var presetChips: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(presets, id: \.self) { preset in
-                        presetChip(for: preset)
-                            .id("p:\(preset)")
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .onAppear {
-                if !category.isEmpty {
-                    proxy.scrollTo("p:\(category)", anchor: .center)
-                }
-            }
-            .onChange(of: category) { _, new in
-                guard !new.isEmpty else { return }
-                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("p:\(new)", anchor: .center) }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func presetChip(for preset: String) -> some View {
-        let isSelected = category == preset
-        Button {
-            category = preset
-        } label: {
-            HStack(spacing: 4) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.subheadline.weight(.semibold))
-                        .transition(.scale.combined(with: .opacity))
-                }
-                Text(preset)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .foregroundStyle(isSelected ? Color.white : Color.accentColor)
-            .background {
-                Capsule().fill(
-                    isSelected ? Color.accentColor : Color.accentColor.opacity(0.15)
-                )
-            }
-            .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isSelected)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var offPresetWarning: some View {
-        Label("목록에 없는 카테고리예요.", systemImage: "exclamationmark.triangle.fill")
-            .font(.footnote)
-            .foregroundStyle(.orange)
-    }
-
     private func save() {
         // Defer model mutation until SaveCoordinator confirms write.
         let edit = SavedEntryEdit(
@@ -225,32 +145,22 @@ struct SavedEntryEditorView: View {
             category: category.isEmpty ? nil : category,
             note: note.isEmpty ? nil : note
         )
-        performUpdate(edit)
-    }
-
-    private func performUpdate(_ edit: SavedEntryEdit) {
         do {
             try SaveCoordinator(categoryLearner: CategoryLearner())
                 .update(entry, to: edit, in: modelContext)
             dismiss()
         } catch {
-            saveError = (error as? any LocalizedError)?.errorDescription
-                ?? error.localizedDescription
+            saveError = error.localizedDescription
         }
     }
 
     private func delete() {
-        performDelete()
-    }
-
-    private func performDelete() {
         do {
             try SaveCoordinator(categoryLearner: CategoryLearner())
                 .delete(entry, in: modelContext)
             dismiss()
         } catch {
-            saveError = (error as? any LocalizedError)?.errorDescription
-                ?? error.localizedDescription
+            saveError = error.localizedDescription
         }
     }
 }

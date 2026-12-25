@@ -116,16 +116,9 @@ struct OnboardingSetupPage: View {
 
     private var reminderTimeBinding: Binding<Date> {
         Binding(
-            get: {
-                var components = DateComponents()
-                components.hour = settings.reminderHour
-                components.minute = settings.reminderMinute
-                return Calendar.current.date(from: components) ?? .now
-            },
+            get: { settings.reminderTime },
             set: { newValue in
-                let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-                settings.reminderHour = components.hour ?? settings.reminderHour
-                settings.reminderMinute = components.minute ?? settings.reminderMinute
+                settings.reminderTime = newValue
                 try? modelContext.save()
             }
         )
@@ -221,18 +214,7 @@ private struct OnboardingSetupSheetsAndAlerts: ViewModifier {
                 FolderPicker(onPick: onPickFolder)
                     .ignoresSafeArea()
             }
-            .alert(
-                "폴더 등록 실패",
-                isPresented: Binding(
-                    get: { folderError != nil },
-                    set: { if !$0 { folderError = nil } }
-                ),
-                presenting: folderError
-            ) { _ in
-                Button("확인", role: .cancel) { folderError = nil }
-            } message: { message in
-                Text(message)
-            }
+            .messageAlert("폴더 등록 실패", message: $folderError)
             .alert("알림 권한이 꺼져 있어요", isPresented: $showingDeniedAlert) {
                 Button("설정 열기") { onOpenSettings() }
                 Button("취소", role: .cancel) {
@@ -241,13 +223,7 @@ private struct OnboardingSetupSheetsAndAlerts: ViewModifier {
                     }
                 }
             } message: {
-                Text("알림을 받으려면 설정 → \(Self.appDisplayName) → 알림에서 켜 주세요.")
+                Text("알림을 받으려면 설정 → \(Bundle.main.displayName) → 알림에서 켜 주세요.")
             }
     }
-
-    private static let appDisplayName: String = {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "SnapLedger"
-    }()
 }

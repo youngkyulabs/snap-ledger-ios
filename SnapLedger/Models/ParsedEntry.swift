@@ -15,7 +15,6 @@ final class ParsedEntry {
     var category: String?
     var note: String?
     var sourceImagePath: String?
-    var confidence: Double
     var createdAt: Date
     var status: ParsedEntryStatus
     var merchantCandidates: [String] = []
@@ -31,7 +30,6 @@ final class ParsedEntry {
         category: String? = nil,
         note: String? = nil,
         sourceImagePath: String? = nil,
-        confidence: Double = 1.0,
         createdAt: Date = .now,
         status: ParsedEntryStatus = .pending,
         merchantCandidates: [String] = [],
@@ -44,7 +42,6 @@ final class ParsedEntry {
         self.category = category
         self.note = note
         self.sourceImagePath = sourceImagePath
-        self.confidence = confidence
         self.createdAt = createdAt
         self.status = status
         self.merchantCandidates = merchantCandidates

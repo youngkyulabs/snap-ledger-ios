@@ -85,3 +85,14 @@ nonisolated struct AdjustmentDraft: ReconciliationItemDraft {
     var note: String?
     var sortOrder: Int = 0
 }
+
+extension Array where Element: ReconciliationItemDraft {
+    /// Replaces the item with the same id, or appends a new one.
+    mutating func upsert(_ item: Element) {
+        if let index = firstIndex(where: { $0.id == item.id }) {
+            self[index] = item
+        } else {
+            append(item)
+        }
+    }
+}
