@@ -48,7 +48,8 @@ enum CSVParser {
             case ",":
                 currentRow.append(currentField)
                 currentField = ""
-            case "\n":
+            // Swift reads CRLF as one character, so it never matches "\n" alone.
+            case "\n", "\r\n":
                 currentRow.append(currentField)
                 rows.append(currentRow)
                 currentField = ""

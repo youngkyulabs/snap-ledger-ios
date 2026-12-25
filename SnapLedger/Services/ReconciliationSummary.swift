@@ -23,6 +23,11 @@ struct ReconciliationSummaryInput {
         self.cardItems = cardItems
         self.incomeItems = incomeItems
     }
+
+    var isEmpty: Bool {
+        reconciliation == nil && balances.isEmpty && adjustments.isEmpty
+            && savingsItems.isEmpty && cardItems.isEmpty && incomeItems.isEmpty
+    }
 }
 
 struct ReconciliationSummary: Equatable {
@@ -55,11 +60,11 @@ struct ReconciliationSummary: Equatable {
         let monthEntries = entries.filter {
             CategoryBudgetStore.monthKey(from: $0.date, calendar: calendar) == targetMonth
         }
-        let monthBalances = input.balances.filter { $0.monthKey == targetMonth }
-        let monthAdjustments = input.adjustments.filter { $0.monthKey == targetMonth }
-        let monthSavings = input.savingsItems.filter { $0.monthKey == targetMonth }
-        let monthCards = input.cardItems.filter { $0.monthKey == targetMonth }
-        let monthIncomes = input.incomeItems.filter { $0.monthKey == targetMonth }
+        let monthBalances = input.balances.current(for: targetMonth)
+        let monthAdjustments = input.adjustments.current(for: targetMonth)
+        let monthSavings = input.savingsItems.current(for: targetMonth)
+        let monthCards = input.cardItems.current(for: targetMonth)
+        let monthIncomes = input.incomeItems.current(for: targetMonth)
         let monthReconciliation = input.reconciliation?.monthKey == targetMonth ? input.reconciliation : nil
 
         let opening = monthBalances.reduce(0) { $0 + $1.openingBalance }

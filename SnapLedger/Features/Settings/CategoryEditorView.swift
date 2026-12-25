@@ -4,13 +4,14 @@ import SwiftData
 struct CategoryEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Query(sort: \CategoryPreset.sortOrder) private var presetRecords: [CategoryPreset]
+    @Query(sort: [SortDescriptor(\CategoryPreset.sortOrder), SortDescriptor(\CategoryPreset.name)])
+    private var presetRecords: [CategoryPreset]
     @State private var newCategoryText = ""
     @FocusState private var addFieldFocused: Bool
 
     private let store = CategoryPresetStore()
 
-    private var presets: [String] { presetRecords.map(\.name) }
+    private var presets: [String] { CategoryPresetStore.uniqueNames(presetRecords) }
 
     var body: some View {
         List {

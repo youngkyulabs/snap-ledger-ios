@@ -9,12 +9,18 @@ private let log = Logger(subsystem: "com.youngkyu.snapledger", category: "preset
 struct CategoryPresetStore {
     private func sortedPresets(in cloud: ModelContext) throws -> [CategoryPreset] {
         try cloud.fetch(FetchDescriptor<CategoryPreset>())
-            .sorted { $0.sortOrder < $1.sortOrder }
+            .sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
     }
 
     /// Returns category names ordered by sortOrder.
     func currentNames(in cloud: ModelContext) throws -> [String] {
-        try sortedPresets(in: cloud).map(\.name)
+        Self.uniqueNames(try sortedPresets(in: cloud))
+    }
+
+    /// Names in order, each once: devices that seeded the defaults separately leave one record per device after sync.
+    static func uniqueNames(_ presets: [CategoryPreset]) -> [String] {
+        var seen: Set<String> = []
+        return presets.map(\.name).filter { seen.insert($0).inserted }
     }
 
     /// Appends a new category preset.
@@ -47,11 +53,9 @@ struct CategoryPresetStore {
     /// Reorders category presets by name list.
     func reorder(_ orderedNames: [String], in cloud: ModelContext) {
         do {
-            let byName = Dictionary(
-                try sortedPresets(in: cloud).map { ($0.name, $0) }
-            ) { first, _ in first }
+            let byName = Dictionary(grouping: try sortedPresets(in: cloud), by: \.name)
             for (index, name) in orderedNames.enumerated() {
-                byName[name]?.sortOrder = index
+                byName[name]?.forEach { $0.sortOrder = index }
             }
             try cloud.save()
         } catch {

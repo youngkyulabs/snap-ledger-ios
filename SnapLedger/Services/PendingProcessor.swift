@@ -257,15 +257,19 @@ struct PendingProcessor {
     ) -> [ParsedEntry] {
         let txn = enriched.base
         let parsedDate = Self.parseDate(txn.date) ?? .now
-        let learnedCategory = (try? categoryLearner.category(for: txn.merchant, in: context)).flatMap { $0 }
         let trimmedExtractionCategory: String? = {
             let v = txn.category.trimmingCharacters(in: .whitespacesAndNewlines)
             return v.isEmpty ? nil : v
         }()
-        // Resolve category restricted to current presets
-        let categoryForRow = CandidateAutoFill.category(
-            learned: learnedCategory, extracted: trimmedExtractionCategory, presets: presets
-        )
+        // A learned category counts only while it is one of the current presets.
+        func category(learnedFor merchant: String, otherwise fallback: String?) -> String? {
+            CandidateAutoFill.category(
+                learned: try? categoryLearner.category(for: merchant, in: context),
+                extracted: fallback,
+                presets: presets
+            )
+        }
+        let categoryForRow = category(learnedFor: txn.merchant, otherwise: trimmedExtractionCategory)
 
         if txn.items.isEmpty {
             // Auto-fill empty fields from candidates
@@ -288,11 +292,12 @@ struct PendingProcessor {
             ]
         }
         return txn.items.map { item in
-            ParsedEntry(
+            let merchant = "\(txn.merchant) - \(item.name)"
+            return ParsedEntry(
                 date: parsedDate,
                 amount: item.amount,
-                merchant: "\(txn.merchant) - \(item.name)",
-                category: categoryForRow,
+                merchant: merchant,
+                category: category(learnedFor: merchant, otherwise: categoryForRow),
                 sourceImagePath: sourceFilename,
                 merchantCandidates: enriched.merchantCandidates,
                 amountCandidates: enriched.amountCandidates
@@ -300,17 +305,11 @@ struct PendingProcessor {
         }
     }
 
-    private static let dateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(secondsFromGMT: 0)
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
-
-    private static func parseDate(_ string: String) -> Date? {
-        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        return dateFormatter.date(from: trimmed)
+    /// Noon of the extracted day in the user's calendar, so the entry stays on that day in any time zone.
+    static func parseDate(_ string: String, calendar: Calendar = .current) -> Date? {
+        guard let parts = FoundationModelsExtractionService.dateParts(string) else { return nil }
+        let components = DateComponents(year: parts.year, month: parts.month, day: parts.day, hour: 12)
+        guard components.isValidDate(in: calendar) else { return nil }
+        return calendar.date(from: components)
     }
 }
