@@ -19,7 +19,7 @@ enum SampleDataParsing {
         var seeds: [ExpenseSeed] = []
         for row in rows.dropFirst() {
             guard row.count >= 4,
-                  let date = PendingProcessor.parseDate(row[0]),
+                  let date = ExtractionRules.parseDate(row[0]),
                   let amount = Int(row[3].replacingOccurrences(of: ",", with: "")) else {
                 continue
             }

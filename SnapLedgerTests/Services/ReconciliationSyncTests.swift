@@ -131,6 +131,15 @@ struct ReconciliationSyncTests {
         #expect(try context.fetch(FetchDescriptor<AccountMonthlyBalance>()).map(\.closingBalance) == [100, 100])
     }
 
+    /// The copies arrive in a different order on each device.
+    @Test func renamedCopyWithEqualBalancesReadsTheSameInAnyOrder() {
+        let id = UUID()
+        let copies = ["통장", "국민통장"].map {
+            AccountMonthlyBalance(id: id, monthKey: 202_606, accountName: $0, openingBalance: 10, closingBalance: 10)
+        }
+        #expect(copies.current(for: 202_606).map(\.accountName) == copies.reversed().current(for: 202_606).map(\.accountName))
+    }
+
     @Test func removingAMergedItemDeletesEveryCopy() throws {
         let context = try makeContext()
         let id = UUID()

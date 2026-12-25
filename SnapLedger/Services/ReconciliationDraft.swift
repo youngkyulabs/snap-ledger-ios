@@ -22,6 +22,18 @@ struct ReconciliationDraft: Equatable {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// This stored month with the changes from `loaded` to `edited` applied; an item changed on both sides takes the edited value.
+    func applyingEdits(from loaded: ReconciliationDraft, to edited: ReconciliationDraft) -> ReconciliationDraft {
+        ReconciliationDraft(
+            incomes: incomes.applyingEdits(from: loaded.incomes, to: edited.incomes),
+            cards: cards.applyingEdits(from: loaded.cards, to: edited.cards),
+            savings: savings.applyingEdits(from: loaded.savings, to: edited.savings),
+            note: edited.note == loaded.note ? note : edited.note,
+            balances: balances.applyingEdits(from: loaded.balances, to: edited.balances),
+            adjustments: adjustments.applyingEdits(from: loaded.adjustments, to: edited.adjustments)
+        )
+    }
+
     /// Computes reconciliation summary from unpersisted draft state.
     func summary(entries: [SavedEntry], month: Int, calendar: Calendar = .current) -> ReconciliationSummary {
         ReconciliationSummary.compute(
@@ -94,5 +106,28 @@ extension Array where Element: ReconciliationItemDraft {
         } else {
             append(item)
         }
+    }
+
+    /// These stored items with the changes from `loaded` to `edited` applied.
+    func applyingEdits(from loaded: [Element], to edited: [Element]) -> [Element] {
+        let loadedByID = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
+        let editedByID = Dictionary(uniqueKeysWithValues: edited.map { ($0.id, $0) })
+        let storedIDs = Set(map(\.id))
+
+        var result = compactMap { item in
+            guard let edit = editedByID[item.id] else {
+                // Not in `edited`: added on another device, or removed here.
+                return loadedByID[item.id] == nil ? item : nil
+            }
+            return edit == loadedByID[item.id] ? item : edit
+        }
+        // Added here, or edited here after another device removed it.
+        result += edited.filter { !storedIDs.contains($0.id) && $0 != loadedByID[$0.id] }
+
+        let keptOrder = loaded.map(\.id).filter { editedByID[$0] != nil }
+        guard edited.map(\.id).filter({ loadedByID[$0] != nil }) != keptOrder else { return result }
+        // Moved here: this order first, then items only the other device has.
+        let resultByID = Dictionary(uniqueKeysWithValues: result.map { ($0.id, $0) })
+        return edited.compactMap { resultByID[$0.id] } + result.filter { editedByID[$0.id] == nil }
     }
 }

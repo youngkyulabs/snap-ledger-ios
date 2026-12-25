@@ -134,13 +134,13 @@ extension AccountMonthlyBalance: ReconciliationRow {
     /// Nothing to mark: a carried-over balance is recognizable by its values.
     func markPrefilled() {}
 
-    /// The row stores no edit time, so a copy with entered values wins, then the larger values.
+    private var isEntered: Bool { openingBalance != closingBalance || interestAmount != 0 }
+
+    /// The row stores no edit time, so a copy with entered values wins, then the larger values; the name breaks ties.
     func supersedes(_ other: AccountMonthlyBalance) -> Bool {
-        func rank(_ row: AccountMonthlyBalance) -> [Int] {
-            let isEntered = row.openingBalance != row.closingBalance || row.interestAmount != 0
-            return [isEntered ? 1 : 0, row.closingBalance, row.openingBalance, row.interestAmount]
-        }
-        return rank(other).lexicographicallyPrecedes(rank(self))
+        if isEntered != other.isEntered { return isEntered }
+        return (closingBalance, openingBalance, interestAmount, accountName)
+            > (other.closingBalance, other.openingBalance, other.interestAmount, other.accountName)
     }
 }
 

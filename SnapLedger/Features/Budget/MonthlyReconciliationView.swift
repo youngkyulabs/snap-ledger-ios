@@ -8,6 +8,8 @@ struct MonthlyReconciliationView: View {
     @Query(sort: \SavedEntry.date, order: .reverse) private var entries: [SavedEntry]
 
     @State private var draft = ReconciliationDraft()
+    /// The month as last read from the store; a save writes only what differs from it.
+    @State private var loadedDraft = ReconciliationDraft()
     @State private var didLoad = false
     @State private var loadFailed = false
     @State private var activeSheet: ActiveSheet?
@@ -318,7 +320,9 @@ extension MonthlyReconciliationView {
         guard didLoad else { return }
         do {
             // Auto-save draft silently on each edit.
-            try ReconciliationStore().save(draft, month: month, in: modelContext)
+            loadedDraft = try ReconciliationStore()
+                .saveEdits(draft, since: loadedDraft, month: month, in: modelContext)
+            draft = loadedDraft
         } catch {
             resultMessage = error.localizedDescription
         }
@@ -336,10 +340,11 @@ private extension MonthlyReconciliationView {
         }
     }
 
-    /// Loads the month; a failed read blocks editing, since every save replaces the whole month.
+    /// Loads the month; a failed read blocks editing, since a save compares against what was read.
     func load() {
         do {
-            draft = try ReconciliationStore().loadDraft(for: month, in: modelContext)
+            loadedDraft = try ReconciliationStore().loadDraft(for: month, in: modelContext)
+            draft = loadedDraft
             didLoad = true
             loadFailed = false
         } catch {

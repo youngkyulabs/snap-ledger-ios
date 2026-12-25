@@ -78,6 +78,14 @@ enum ExtractionRules {
         return DateParts(year: year, month: month, day: day)
     }
 
+    /// Noon of the extracted day in the user's calendar, so the entry stays on that day in any time zone.
+    static func parseDate(_ raw: String, calendar: Calendar = .current) -> Date? {
+        guard let parts = dateParts(raw) else { return nil }
+        let components = DateComponents(year: parts.year, month: parts.month, day: parts.day, hour: 12)
+        guard components.isValidDate(in: calendar) else { return nil }
+        return calendar.date(from: components)
+    }
+
     /// Rebuilds a date from its month/day by choosing the year that places it nearest to today.
     /// Used when the source text states no year: the model's year is discarded rather than nudged
     /// by a single step, which previously left dates two or more years off uncorrected. The same

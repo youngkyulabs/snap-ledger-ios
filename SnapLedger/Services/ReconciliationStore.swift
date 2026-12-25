@@ -5,7 +5,7 @@ import SwiftData
 struct ReconciliationStore {
     // MARK: - Load (DB -> Draft)
 
-    /// Loads or carries forward draft state for the given month; a failed read throws, because saving a draft replaces the whole month.
+    /// Loads or carries forward draft state for the given month; a failed read throws, because saving an empty draft deletes the whole month.
     func loadDraft(for month: Int, in context: ModelContext) throws -> ReconciliationDraft {
         let input = try summaryInput(for: month, in: context)
         guard !input.isEmpty else { return try carryForwardDraft(for: month, in: context) }
@@ -80,6 +80,21 @@ struct ReconciliationStore {
         return exportBestEffort(month: month, in: context)
     }
 
+    /// Saves only what changed since `loaded`, so changes another device synced in meanwhile stay. Returns the month as stored.
+    func saveEdits(
+        _ draft: ReconciliationDraft,
+        since loaded: ReconciliationDraft,
+        month: Int,
+        in context: ModelContext
+    ) throws -> ReconciliationDraft {
+        // With no stored rows, `loadDraft` would carry last month's items over again.
+        let hasRows = try !summaryInput(for: month, in: context).isEmpty
+        let stored = hasRows ? try loadDraft(for: month, in: context) : loaded
+        let merged = stored.applyingEdits(from: loaded, to: draft)
+        try save(merged, month: month, in: context)
+        return merged.isEmpty ? merged : try loadDraft(for: month, in: context)
+    }
+
     /// Makes the month's rows match the draft, keeping the rows of every item that stays. Copies of one item are kept:
     /// two devices that each deleted the other's copy would leave none.
     private func stage(_ draft: ReconciliationDraft, for month: Int, in context: ModelContext) throws {
@@ -113,7 +128,7 @@ struct ReconciliationStore {
         for month: Int,
         in context: ModelContext
     ) throws {
-        let stored = try context.fetch(FetchDescriptor<Row>()).filter { $0.monthKey == month }
+        let stored = try storedRows(Row.self, for: month, in: context)
         let current = Dictionary(uniqueKeysWithValues: stored.current(for: month).map { ($0.id, $0.draft) })
         var copies = Dictionary(grouping: stored, by: \.id)
         for (index, item) in drafts.enumerated() {
@@ -210,20 +225,21 @@ struct ReconciliationStore {
 
     /// Deletes all reconciliation and item records for the month; every table is read first, so a failed read stages nothing.
     func deleteMonth(_ month: Int, in context: ModelContext) throws {
-        let reconciliations = try context.fetch(FetchDescriptor<MonthlyReconciliation>()).filter { $0.monthKey == month }
-        let rows: [any PersistentModel] = try rows(AccountMonthlyBalance.self, for: month, in: context)
-            + rows(CashAdjustment.self, for: month, in: context)
-            + rows(SavingsItem.self, for: month, in: context)
-            + rows(CardUsageItem.self, for: month, in: context)
-            + rows(IncomeItem.self, for: month, in: context)
-        reconciliations.forEach { context.delete($0) }
-        rows.forEach { context.delete($0) }
+        let tables: [[any PersistentModel]] = [
+            try headers(for: month, in: context),
+            try storedRows(AccountMonthlyBalance.self, for: month, in: context),
+            try storedRows(CashAdjustment.self, for: month, in: context),
+            try storedRows(SavingsItem.self, for: month, in: context),
+            try storedRows(CardUsageItem.self, for: month, in: context),
+            try storedRows(IncomeItem.self, for: month, in: context),
+        ]
+        tables.joined().forEach { context.delete($0) }
     }
 
     /// Every stored row of the month, duplicate copies included.
-    private func rows<Row: ReconciliationRow>(
+    private func storedRows<Row: ReconciliationRow>(
         _: Row.Type, for month: Int, in context: ModelContext
-    ) throws -> [any PersistentModel] {
+    ) throws -> [Row] {
         try context.fetch(FetchDescriptor<Row>()).filter { $0.monthKey == month }
     }
 }
