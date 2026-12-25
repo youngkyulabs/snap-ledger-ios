@@ -88,12 +88,6 @@ struct StatisticsAggregationTests {
         #expect(cats == ["A", "B", "C"])
     }
 
-    @Test func csvFilenameMatchesMonth() {
-        let entries = [entry(2026, 5, 17)]
-        let out = StatisticsAggregation.aggregate(entries: entries, calendar: kst)
-        #expect(out[0].csvFilename == "expenses-2026-05.csv")
-    }
-
     @Test func trendReturnsEmptyWhenAllSlotsAreZero() {
         let trend = StatisticsAggregation.trend(
             months: [],

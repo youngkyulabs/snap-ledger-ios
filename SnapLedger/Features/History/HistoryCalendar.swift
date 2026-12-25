@@ -13,7 +13,7 @@ enum HistoryCalendar {
 
     /// 42 slots, Sunday first; nil = outside the month.
     static func cells(monthKey: Int, calendar: Calendar = .current) -> [Int?] {
-        let first = CategoryBudgetStore.date(from: monthKey, calendar: calendar)
+        let first = MonthKey.start(of: monthKey, calendar: calendar)
         // Weekday 1 is always Sunday, independent of the calendar's firstWeekday.
         let offset = calendar.component(.weekday, from: first) - 1
         let dayCount = calendar.range(of: .day, in: .month, for: first)?.count ?? 30
@@ -26,7 +26,7 @@ enum HistoryCalendar {
     /// day-of-month → total; a day with entries is present even when its total is 0.
     static func dailyTotals(_ entries: [SavedEntry], monthKey: Int, calendar: Calendar = .current) -> [Int: Int] {
         var totals: [Int: Int] = [:]
-        for entry in entries where CategoryBudgetStore.monthKey(from: entry.date, calendar: calendar) == monthKey {
+        for entry in entries where MonthKey.of(entry.date, calendar: calendar) == monthKey {
             totals[calendar.component(.day, from: entry.date), default: 0] += entry.amount
         }
         return totals
@@ -59,7 +59,7 @@ enum HistoryCalendar {
     ) -> [Int] {
         var keys: Set<Int> = [today.monthKey]
         for entry in entries {
-            keys.insert(CategoryBudgetStore.monthKey(from: entry.date, calendar: calendar))
+            keys.insert(MonthKey.of(entry.date, calendar: calendar))
         }
         if let kept { keys.insert(kept) }
         return keys.sorted(by: >)
@@ -96,12 +96,12 @@ enum HistoryCalendar {
     }
 
     static func csvFilename(monthKey: Int) -> String {
-        CSVWriter.filename(forMonthKey: SyncCoordinator.monthKeyString(from: monthKey))
+        CSVWriter.filename(forMonthKey: monthKey)
     }
 
     private static func day(of date: Date, calendar: Calendar) -> Day {
         Day(
-            monthKey: CategoryBudgetStore.monthKey(from: date, calendar: calendar),
+            monthKey: MonthKey.of(date, calendar: calendar),
             day: calendar.component(.day, from: date)
         )
     }

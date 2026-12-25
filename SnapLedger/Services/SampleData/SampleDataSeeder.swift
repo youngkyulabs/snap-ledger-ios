@@ -35,9 +35,9 @@ struct SampleDataSeeder {
     }
 
     func clear(in context: ModelContext) throws {
-        let heroFile = CSVWriter.filename(forMonthKey: ReconciliationStore.monthString(from: SampleMonths.hero))
+        let heroFile = CSVWriter.filename(forMonthKey: SampleMonths.hero)
         let currentFile = CSVWriter.filename(
-            forMonthKey: ReconciliationStore.monthString(from: SampleMonths.current)
+            forMonthKey: SampleMonths.current
         )
         for entry in try context.fetch(FetchDescriptor<SavedEntry>())
         where entry.csvFile == heroFile || entry.csvFile == currentFile {
@@ -79,7 +79,7 @@ struct SampleDataSeeder {
                 category: seed.category,
                 note: seed.note,
                 savedAt: base.addingTimeInterval(TimeInterval(index)),
-                csvFile: CSVWriter.filename(forMonthKey: CSVWriter.monthKey(for: seed.date))
+                csvFile: CSVWriter.filename(forMonthKey: MonthKey.of(seed.date))
             ))
         }
         try context.save()

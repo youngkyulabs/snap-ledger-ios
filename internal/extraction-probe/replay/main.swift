@@ -75,7 +75,7 @@ struct Replay {
                     return t
                 }
             }
-            let normalized = FoundationModelsExtractionService.normalize(
+            let normalized = ExtractionRules.normalize(
                 PaymentExtraction(transactions: transactions), today: today, ocrText: text
             )
             var enriched = CandidateHeuristics.enrich(normalized, ocrText: text)

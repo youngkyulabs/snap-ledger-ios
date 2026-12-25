@@ -25,8 +25,6 @@ enum BudgetProgress {
         let totalSpent: Int
         let entryCount: Int
         let totalLimit: Int
-        let budgetedSpent: Int
-        let unbudgetedSpent: Int
         let lines: [Line]
         let unbudgeted: [Unbudgeted]
         let overallState: State
@@ -42,7 +40,7 @@ enum BudgetProgress {
     ) -> Summary {
         // 1. Monthly spending per category.
         let months = StatisticsAggregation.aggregate(entries: entries, calendar: calendar)
-        let monthStats = months.first { ($0.id.year ?? 0) * 100 + ($0.id.month ?? 0) == targetMonth }
+        let monthStats = months.first { $0.id.monthKey == targetMonth }
         var spentByCategory: [String: Int] = [:]
         for slice in monthStats?.slices ?? [] {
             spentByCategory[slice.category] = slice.total
@@ -77,7 +75,6 @@ enum BudgetProgress {
 
         // 4. Totals and overall budget status.
         let totalLimit = lines.reduce(0) { $0 + $1.limit }
-        let budgetedSpent = lines.reduce(0) { $0 + $1.spent }
         let overallRatio = totalLimit > 0 ? Double(totalSpent) / Double(totalLimit) : 0
         let overallState: State = totalLimit == 0
             ? .under
@@ -88,8 +85,6 @@ enum BudgetProgress {
             totalSpent: totalSpent,
             entryCount: entryCount,
             totalLimit: totalLimit,
-            budgetedSpent: budgetedSpent,
-            unbudgetedSpent: totalSpent - budgetedSpent,
             lines: lines,
             unbudgeted: unbudgeted,
             overallState: overallState
@@ -106,7 +101,7 @@ enum BudgetProgress {
     @MainActor
     static func thresholdLine(for entry: ParsedEntry, in context: ModelContext) -> Line? {
         guard let category = entry.category, !category.isEmpty else { return nil }
-        let month = CategoryBudgetStore.monthKey(from: entry.date)
+        let month = MonthKey.of(entry.date)
         guard let line = line(for: category, asOf: month, in: context),
               line.state != .under else { return nil }
         return line

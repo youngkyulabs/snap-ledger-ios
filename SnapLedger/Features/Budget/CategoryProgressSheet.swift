@@ -17,7 +17,7 @@ struct CategoryProgressSheet: View {
         case limitEdit(category: String?)
     }
 
-    private var currentMonthKey: Int { CategoryBudgetStore.monthKey(from: Date()) }
+    private var currentMonthKey: Int { MonthKey.of(Date()) }
 
     private var presets: [String] {
         settingsList.first?.categoryPresets ?? AppSettings.defaultPresets
@@ -40,7 +40,7 @@ struct CategoryProgressSheet: View {
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
             .navigationTitle("카테고리별 진행률")
-            .navigationSubtitle(ledgerMonthLabel(month))
+            .navigationSubtitle(MonthKey.label(month))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

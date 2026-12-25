@@ -215,7 +215,7 @@ struct ExtractionServiceTests {
                 category: "1. 교통", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions[0].merchant.isEmpty)
         #expect(out.transactions[0].amount == 5000)
     }
@@ -238,7 +238,7 @@ struct ExtractionServiceTests {
                     category: "", items: []
                 ),
             ])
-            let out = FoundationModelsExtractionService.normalize(input)
+            let out = ExtractionRules.normalize(input)
             #expect(out.transactions[0].merchant.isEmpty,
                     "\(variant) should be stripped as a card issuer variant")
         }
@@ -251,7 +251,7 @@ struct ExtractionServiceTests {
                 category: "", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions[0].merchant.isEmpty)
     }
 
@@ -270,7 +270,7 @@ struct ExtractionServiceTests {
                     category: "", items: []
                 ),
             ])
-            let out = FoundationModelsExtractionService.normalize(input)
+            let out = ExtractionRules.normalize(input)
             #expect(out.transactions[0].merchant == testCase.expected,
                     "\(testCase.input) → \(testCase.expected)")
         }
@@ -290,7 +290,7 @@ struct ExtractionServiceTests {
                     category: "", items: []
                 ),
             ])
-            let out = FoundationModelsExtractionService.normalize(input)
+            let out = ExtractionRules.normalize(input)
             #expect(out.transactions[0].merchant == testCase.expected,
                     "\(testCase.input) → \(testCase.expected)")
         }
@@ -304,7 +304,7 @@ struct ExtractionServiceTests {
                 items: [PaymentLineItem(name: "아메리카노", amount: 4500)]
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions[0].merchant == "투썸플레이스")
         #expect(out.transactions[0].category == "3. 식비")
         #expect(out.transactions[0].items.count == 1)
@@ -317,7 +317,7 @@ struct ExtractionServiceTests {
                 category: "", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions[0].merchant.isEmpty)
     }
 
@@ -336,7 +336,7 @@ struct ExtractionServiceTests {
                 category: "", items: []
             ),
         ])
-        let out = FoundationModelsExtractionService.normalize(input)
+        let out = ExtractionRules.normalize(input)
         #expect(out.transactions.count == 3)
         #expect(out.transactions[0].merchant.isEmpty)
         #expect(out.transactions[1].merchant == "다이소")

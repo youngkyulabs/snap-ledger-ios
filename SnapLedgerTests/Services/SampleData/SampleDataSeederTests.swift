@@ -67,7 +67,7 @@ struct SampleDataSeederTests {
         let entries = try context.fetch(FetchDescriptor<SavedEntry>())
         for entry in entries {
             let comps = calendar.dateComponents([.year, .month], from: entry.date)
-            #expect(months.contains((comps.year ?? 0) * 100 + (comps.month ?? 0)))
+            #expect(months.contains(comps.monthKey))
             #expect(calendar.startOfDay(for: entry.date) <= today)
         }
         let heroMonth = SampleMonths.hero % 100

@@ -185,9 +185,7 @@ struct PendingProcessor {
                 }
                 // Mark as failed if no transactions were extracted
                 pending.state = .failed
-                pending.failureMessage = isText
-                    ? Self.noPaymentSignalTextReason
-                    : Self.noPaymentSignalReason
+                pending.foundNoPayment = true
                 try context.save()
                 return
             }
@@ -226,16 +224,6 @@ struct PendingProcessor {
         } catch {
             log.error("discard save failed: \(String(describing: error))")
         }
-    }
-
-    nonisolated static let noPaymentSignalReason = "이미지에서 결제 정보를 찾지 못했어요."
-    nonisolated static let noPaymentSignalTextReason = "텍스트에서 결제 정보를 찾지 못했어요."
-
-    /// Checks whether failed item is eligible for retry.
-    nonisolated static func isRetryable(failureMessage: String?) -> Bool {
-        guard let failureMessage else { return true }
-        return failureMessage != noPaymentSignalReason
-            && failureMessage != noPaymentSignalTextReason
     }
 
     func makeEntries(
@@ -307,7 +295,7 @@ struct PendingProcessor {
 
     /// Noon of the extracted day in the user's calendar, so the entry stays on that day in any time zone.
     static func parseDate(_ string: String, calendar: Calendar = .current) -> Date? {
-        guard let parts = FoundationModelsExtractionService.dateParts(string) else { return nil }
+        guard let parts = ExtractionRules.dateParts(string) else { return nil }
         let components = DateComponents(year: parts.year, month: parts.month, day: parts.day, hour: 12)
         guard components.isValidDate(in: calendar) else { return nil }
         return calendar.date(from: components)

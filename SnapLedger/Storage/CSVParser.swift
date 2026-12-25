@@ -1,17 +1,7 @@
 import Foundation
 
 enum CSVParser {
-    struct Output: Equatable {
-        let rows: [[String]]
-        /// Indicates whether an unclosed quote was encountered at EOF.
-        let hasUnterminatedQuote: Bool
-    }
-
     static func parse(_ raw: String) -> [[String]] {
-        parseDetailed(raw).rows
-    }
-
-    static func parseDetailed(_ raw: String) -> Output {
         var content = raw
         if content.first == "\u{FEFF}" {
             content.removeFirst()
@@ -66,6 +56,6 @@ enum CSVParser {
             currentRow.append(currentField)
             rows.append(currentRow)
         }
-        return Output(rows: rows, hasUnterminatedQuote: inQuotes)
+        return rows
     }
 }

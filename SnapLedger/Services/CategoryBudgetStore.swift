@@ -1,39 +1,7 @@
 import Foundation
-import OSLog
 import SwiftData
 
-private let log = Logger(subsystem: "com.youngkyu.snapledger", category: "budget")
-
 struct CategoryBudgetStore {
-    /// Converts Date to integer month key (YYYYMM).
-    static func monthKey(from date: Date, calendar: Calendar = .current) -> Int {
-        let comps = calendar.dateComponents([.year, .month], from: date)
-        return (comps.year ?? 0) * 100 + (comps.month ?? 0)
-    }
-
-    /// Converts an integer month key (YYYYMM) back to the first instant of that month.
-    static func date(from key: Int, calendar: Calendar = .current) -> Date {
-        var comps = DateComponents()
-        comps.year = key / 100
-        comps.month = key % 100
-        comps.day = 1
-        return calendar.date(from: comps) ?? Date()
-    }
-
-    /// Calculates next month integer key.
-    static func nextMonthKey(_ key: Int) -> Int {
-        let year = key / 100
-        let month = key % 100
-        return month >= 12 ? (year + 1) * 100 + 1 : key + 1
-    }
-
-    /// Calculates previous month integer key.
-    static func previousMonthKey(_ key: Int) -> Int {
-        let year = key / 100
-        let month = key % 100
-        return month <= 1 ? (year - 1) * 100 + 12 : key - 1
-    }
-
     /// Resolves effective limit for a category in the specified month.
     static func resolveLimit(in budgets: [CategoryBudget], category: String, asOf month: Int) -> Int? {
         let effective = budgets
@@ -80,7 +48,7 @@ struct CategoryBudgetStore {
         let records = try context.fetch(FetchDescriptor<CategoryBudget>(
             predicate: #Predicate { $0.category == category }
         ))
-        let nextMonth = CategoryBudgetStore.nextMonthKey(month)
+        let nextMonth = MonthKey.next(month)
         let hasExplicitNext = records.contains { $0.effectiveFrom == nextMonth }
         // Look up effective limit for next month prior to edit.
         let carry = CategoryBudgetStore.resolveLimit(in: records, category: category, asOf: nextMonth) ?? 0
@@ -130,15 +98,8 @@ struct CategoryBudgetStore {
     /// Exports budget CSV file for the affected month.
     @MainActor
     func exportBestEffort(month: Int, in context: ModelContext) {
-        let key = SyncCoordinator.monthKeyString(from: month)
-        do {
-            try CSVFolderAccess.withFolder(in: context) { folderURL in
-                try SyncCoordinator().exportBudgetMonths([key], folderURL: folderURL, in: context)
-            }
-        } catch CSVFolderAccess.AccessError.noCSVFolder {
-            // Skip silently if no folder is configured.
-        } catch {
-            log.error("예산 CSV export(best-effort) failed: \(String(describing: error))")
+        CSVFolderAccess.exportBestEffort(in: context) { folderURL in
+            try SyncCoordinator().exportBudgetMonths([month], folderURL: folderURL, in: context)
         }
     }
 }

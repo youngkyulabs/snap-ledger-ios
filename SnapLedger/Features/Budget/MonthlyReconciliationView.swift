@@ -57,7 +57,7 @@ struct MonthlyReconciliationView: View {
             }
         }
         .navigationTitle("월 정산")
-        .navigationSubtitle(ledgerMonthLabel(month))
+        .navigationSubtitle(MonthKey.label(month))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard !didLoad else { return }

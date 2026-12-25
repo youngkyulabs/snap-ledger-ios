@@ -24,11 +24,11 @@ struct SampleDataFixturesTests {
         let calendar = Calendar.current
         let now = Date()
         let comps = calendar.dateComponents([.year, .month], from: now)
-        #expect(SampleMonths.current == (comps.year ?? 0) * 100 + (comps.month ?? 0))
+        #expect(SampleMonths.current == comps.monthKey)
 
         let previous = calendar.date(byAdding: .month, value: -1, to: now) ?? now
         let prevComps = calendar.dateComponents([.year, .month], from: previous)
-        #expect(SampleMonths.hero == (prevComps.year ?? 0) * 100 + (prevComps.month ?? 0))
+        #expect(SampleMonths.hero == prevComps.monthKey)
     }
 
     @Test func monthKeyRollsOverToPreviousYearInJanuary() {

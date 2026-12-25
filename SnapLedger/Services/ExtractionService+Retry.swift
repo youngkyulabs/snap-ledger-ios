@@ -3,7 +3,7 @@ import Foundation
 extension FoundationModelsExtractionService {
     /// Whether every transaction of a non-empty answer copies the prompt's placeholder merchant.
     static func isExampleLeakOnly(_ extraction: PaymentExtraction) -> Bool {
-        !extraction.transactions.isEmpty && extraction.transactions.allSatisfy(looksLikeExampleLeak)
+        !extraction.transactions.isEmpty && extraction.transactions.allSatisfy(ExtractionRules.looksLikeExampleLeak)
     }
 
     /// Asks once more when the answer only echoes the placeholder; the second answer stands either way.

@@ -46,7 +46,7 @@ struct SyncCoordinatorReconciliationTests {
         )
         try context.save()
 
-        try sync.exportReconciliationMonths(["2026-05"], folderURL: dir, in: context)
+        try sync.exportReconciliationMonths([202_605], folderURL: dir, in: context)
 
         let content = try String(
             contentsOf: dir.appendingPathComponent("reconciliations-2026-05.csv"),
@@ -69,7 +69,7 @@ struct SyncCoordinatorReconciliationTests {
         context.insert(CardUsageItem(monthKey: 202_605, title: "현대", amount: 200_000, sortOrder: 1))
         try context.save()
 
-        try sync.exportReconciliationMonths(["2026-05"], folderURL: dir, in: context)
+        try sync.exportReconciliationMonths([202_605], folderURL: dir, in: context)
 
         let content = try String(
             contentsOf: dir.appendingPathComponent("reconciliations-2026-05.csv"),
@@ -87,6 +87,6 @@ struct SyncCoordinatorReconciliationTests {
         try context.save()
 
         let keys = try SyncCoordinator().reconciliationMonthKeys(in: context)
-        #expect(keys == ["2026-05", "2026-06", "2026-04"])
+        #expect(keys == [202_605, 202_606, 202_604])
     }
 }

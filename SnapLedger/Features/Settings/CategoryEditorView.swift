@@ -82,7 +82,7 @@ struct CategoryEditorView: View {
             store.refreshCache(cloud: modelContext, local: modelContext)
         }
         // Clear budget limit starting this month for deleted category.
-        let currentMonthKey = CategoryBudgetStore.monthKey(from: Date())
+        let currentMonthKey = MonthKey.of(Date())
         let budgetStore = CategoryBudgetStore()
         for category in removed {
             try? budgetStore.endBudget(for: category, asOf: currentMonthKey, in: modelContext)

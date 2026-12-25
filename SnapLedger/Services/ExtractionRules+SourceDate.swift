@@ -1,6 +1,6 @@
 import Foundation
 
-extension FoundationModelsExtractionService {
+extension ExtractionRules {
     /// A date written as 2026-11-24, 11월 24일, or a bare 11/24 or 11.24 followed by a time or weekday (or an 11/24
     /// ending its line), so ratings, weights, percentages and addresses are not read as dates. The year group is
     /// set only for the first form.
@@ -80,7 +80,7 @@ extension FoundationModelsExtractionService {
         amount: Int, sourceText: String, year: Int, linesBelow: Int, anchoredOnly: Bool = false
     ) -> String? {
         let lines = sourceText.components(separatedBy: .newlines)
-        let anchored = CandidateHeuristics.amountLineIndices(amount: amount, lines: lines).compactMap { index in
+        let anchored = PaymentText.amountLineIndices(amount: amount, lines: lines).compactMap { index in
             var window = lines[index..<min(index + 1 + linesBelow, lines.count)]
             // Below the amount, a line with another payment's amount belongs to that payment.
             if anchoredOnly, let next = window.dropFirst().firstIndex(where: holdsPaymentAmount) {

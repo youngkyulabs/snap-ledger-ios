@@ -22,7 +22,7 @@ struct CategoryBudgetStoreTests {
         comps.year = 2026; comps.month = 6; comps.day = 15
         comps.timeZone = TimeZone(identifier: "Asia/Seoul")
         let date = cal.date(from: comps)!
-        #expect(CategoryBudgetStore.monthKey(from: date, calendar: cal) == 202_606)
+        #expect(MonthKey.of(date, calendar: cal) == 202_606)
     }
 
     @Test func resolveReturnsNilWhenNoRecords() {
@@ -95,15 +95,15 @@ struct CategoryBudgetStoreTests {
     }
 
     @Test func nextMonthKeyRollsOverDecember() {
-        #expect(CategoryBudgetStore.nextMonthKey(202_603) == 202_604)
-        #expect(CategoryBudgetStore.nextMonthKey(202_612) == 202_701)
-        #expect(CategoryBudgetStore.nextMonthKey(202_601) == 202_602)
+        #expect(MonthKey.next(202_603) == 202_604)
+        #expect(MonthKey.next(202_612) == 202_701)
+        #expect(MonthKey.next(202_601) == 202_602)
     }
 
     @Test func previousMonthKeyRollsBackJanuary() {
-        #expect(CategoryBudgetStore.previousMonthKey(202_604) == 202_603)
-        #expect(CategoryBudgetStore.previousMonthKey(202_601) == 202_512)
-        #expect(CategoryBudgetStore.previousMonthKey(202_612) == 202_611)
+        #expect(MonthKey.previous(202_604) == 202_603)
+        #expect(MonthKey.previous(202_601) == 202_512)
+        #expect(MonthKey.previous(202_612) == 202_611)
     }
 
     @Test func singleMonthEditConfinesToThatMonthLeavingCurrentUntouched() throws {

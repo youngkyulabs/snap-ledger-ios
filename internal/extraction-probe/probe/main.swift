@@ -110,7 +110,7 @@ func record(_ c: Case, _ cond: Cond, run: Int, text: String, url: URL, instructi
         #endif
         let response = try await respond(cond, text: text, url: url, instructions: instructions)
         let elapsed = ContinuousClock.now - start
-        let normalized = FoundationModelsExtractionService.normalize(response.content, today: today, ocrText: text)
+        let normalized = ExtractionRules.normalize(response.content, today: today, ocrText: text)
         return Rec(id: c.id, cat: c.cat, cond: cond.rawValue, run: run, gated: false, routed: cond != .A,
                    entries: entries(CandidateHeuristics.enrich(normalized, ocrText: text)),
                    raw: rawRows(response.content),

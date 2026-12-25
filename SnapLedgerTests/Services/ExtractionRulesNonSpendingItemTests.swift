@@ -4,7 +4,7 @@ import Testing
 
 /// Verifies that bookkeeping lines of a notification (incentive, balance, points) do not become entries.
 @MainActor
-struct ExtractionServiceNonSpendingItemTests {
+struct ExtractionRulesNonSpendingItemTests {
     private func txn(_ amount: Int, _ merchant: String, items: [PaymentLineItem] = []) -> PaymentTransaction {
         PaymentTransaction(date: "2026-10-25", amount: amount, merchant: merchant, category: "", items: items)
     }
@@ -14,7 +14,7 @@ struct ExtractionServiceNonSpendingItemTests {
     }
 
     private func drop(_ trans: PaymentTransaction) -> PaymentTransaction {
-        FoundationModelsExtractionService.droppingNonSpendingItems(trans)
+        ExtractionRules.droppingNonSpendingItems(trans)
     }
 
     // MARK: - droppingNonSpendingItems
@@ -70,7 +70,7 @@ struct ExtractionServiceNonSpendingItemTests {
         let extraction = PaymentExtraction(transactions: [
             txn(6600, "지역사랑카드", items: [item("지역사랑카드 추가형인센티브", 489)])
         ])
-        let out = FoundationModelsExtractionService.normalize(extraction)
+        let out = ExtractionRules.normalize(extraction)
         #expect(out.transactions.count == 1)
         #expect(out.transactions.first?.amount == 6600)
         #expect(out.transactions.first?.items.isEmpty == true)

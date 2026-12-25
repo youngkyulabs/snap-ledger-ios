@@ -4,9 +4,9 @@ import Testing
 
 struct SyncCoordinatorFilesTests {
     private let months = SyncCoordinator.ExportMonths(
-        expenses: ["2026-05"],
-        reconciliations: ["2026-03"],
-        budgets: ["2026-04"]
+        expenses: [202_605],
+        reconciliations: [202_603],
+        budgets: [202_604]
     )
 
     @Test(arguments: [
@@ -29,7 +29,7 @@ struct SyncCoordinatorFilesTests {
 
     @Test func kindWithNoDataIsNeverStale() {
         // A budget row that synced first must not make unsynced expense or reconciliation files look stale.
-        let budgetsOnly = SyncCoordinator.ExportMonths(budgets: ["2026-09"])
+        let budgetsOnly = SyncCoordinator.ExportMonths(budgets: [202_609])
         let names = ["expenses-2020-01.csv", "reconciliations-2020-01.csv", "budgets-2020-01.csv"]
         #expect(SyncCoordinator.staleExportNames(names, months: budgetsOnly) == ["budgets-2020-01.csv"])
     }

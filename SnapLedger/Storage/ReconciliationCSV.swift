@@ -109,35 +109,16 @@ struct ReconciliationCSVParser {
 struct ReconciliationCSVWriter {
     let folder: URL
 
-    private static let bom = "\u{FEFF}"
-    private static let header = "종류,항목,계좌,방향,금액,메모"
-
-    func replaceMonth(monthKey key: String, rows: [ReconciliationCSVRow]) throws {
-        let url = folder.appendingPathComponent(Self.filename(forMonthKey: key))
-        let coordinator = NSFileCoordinator(filePresenter: nil)
-        var coordinationError: NSError?
-        var thrown: (any Error)?
-        unsafe coordinator.coordinate(writingItemAt: url, options: .forReplacing, error: &coordinationError) { coordinatedURL in
-            do {
-                if rows.isEmpty {
-                    if FileManager.default.fileExists(atPath: coordinatedURL.path) {
-                        try FileManager.default.removeItem(at: coordinatedURL)
-                    }
-                    return
-                }
-                var contents = Self.bom + Self.header + "\n"
-                contents += rows.map { csvLine($0) }.joined(separator: "\n") + "\n"
-                try Data(contents.utf8).write(to: coordinatedURL, options: .atomic)
-            } catch {
-                thrown = error
-            }
-        }
-        if let err = coordinationError { throw err }
-        if let err = thrown { throw err }
+    func replaceMonth(monthKey key: Int, rows: [ReconciliationCSVRow]) throws {
+        try ExportFolderFiles.replaceCSV(
+            at: folder.appendingPathComponent(Self.filename(forMonthKey: key)),
+            header: "종류,항목,계좌,방향,금액,메모",
+            lines: rows.map(csvLine)
+        )
     }
 
-    nonisolated static func filename(forMonthKey key: String) -> String {
-        "reconciliations-\(key).csv"
+    static func filename(forMonthKey key: Int) -> String {
+        "reconciliations-\(MonthKey.fileText(key)).csv"
     }
 
     private func csvLine(_ row: ReconciliationCSVRow) -> String {

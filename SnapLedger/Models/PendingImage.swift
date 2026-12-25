@@ -15,6 +15,8 @@ final class PendingImage {
     var receivedAt: Date
     var state: PendingImageState
     var failureMessage: String?
+    /// Set when the item was read but held no payment, so trying again gives the same answer.
+    var foundNoPayment: Bool = false
     /// Set for intent text: when no payment is found, the row and its file are removed instead of failing.
     var discardsWhenNothingFound: Bool = false
 
@@ -33,4 +35,15 @@ final class PendingImage {
         self.failureMessage = failureMessage
         self.discardsWhenNothingFound = discardsWhenNothingFound
     }
+
+    /// Whether a failed item is worth another try.
+    var isRetryable: Bool {
+        !foundNoPayment && !Self.earlierNoPaymentMessages.contains(failureMessage ?? "")
+    }
+
+    /// Versions up to 1.6 recorded a missing payment only as one of these messages.
+    private static let earlierNoPaymentMessages: Set<String> = [
+        "이미지에서 결제 정보를 찾지 못했어요.",
+        "텍스트에서 결제 정보를 찾지 못했어요.",
+    ]
 }

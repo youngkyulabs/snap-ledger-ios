@@ -44,9 +44,9 @@ func summaryAccessibilityText(_ summary: BudgetProgress.Summary) -> String {
     let spent = "\(summary.totalSpent.formatted(.number))원"
     let count = "\(summary.entryCount)건"
     guard summary.totalLimit > 0 else {
-        return "\(ledgerMonthLabel(summary.month)) 사용액 \(spent), \(count)"
+        return "\(MonthKey.label(summary.month)) 사용액 \(spent), \(count)"
     }
-    let base = "\(ledgerMonthLabel(summary.month)) 예산 \(summary.totalLimit.formatted(.number))원 중 \(spent) 사용, \(count)"
+    let base = "\(MonthKey.label(summary.month)) 예산 \(summary.totalLimit.formatted(.number))원 중 \(spent) 사용, \(count)"
     let remaining = remainingAccessibilityText(
         remaining: summary.totalLimit - summary.totalSpent,
         state: summary.overallState

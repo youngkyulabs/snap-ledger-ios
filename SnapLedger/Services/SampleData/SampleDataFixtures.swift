@@ -16,7 +16,7 @@ enum SampleMonths {
             return 0
         }
         let result = calendar.dateComponents([.year, .month], from: shifted)
-        return (result.year ?? 0) * 100 + (result.month ?? 0)
+        return result.monthKey
     }
 }
 

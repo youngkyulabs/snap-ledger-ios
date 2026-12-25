@@ -26,13 +26,13 @@ struct StatisticsSections: View {
     }
 
     private var selectedMonth: StatisticsAggregation.MonthlyStats? {
-        months.first { ($0.id.year ?? 0) * 100 + ($0.id.month ?? 0) == month }
+        months.first { $0.id.monthKey == month }
     }
 
     /// Newest month of the trend window; follows the selected month rather than today.
     private var trendAnchorDate: Date {
-        CategoryBudgetStore.date(
-            from: StatisticsAggregation.trendAnchorKey(selected: month, current: currentMonthKey)
+        MonthKey.start(
+            of: StatisticsAggregation.trendAnchorKey(selected: month, current: currentMonthKey)
         )
     }
 
@@ -214,7 +214,7 @@ private struct TrendChart: View {
     }
 
     private func isSelected(_ point: StatisticsAggregation.TrendPoint) -> Bool {
-        (point.id.year ?? 0) * 100 + (point.id.month ?? 0) == selectedMonthKey
+        point.id.monthKey == selectedMonthKey
     }
 }
 

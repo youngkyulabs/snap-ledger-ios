@@ -80,8 +80,6 @@ struct BudgetProgressTests {
         let s = BudgetProgress.compute(entries: entries, budgets: budgets, targetMonth: 202_606, calendar: kst)
         #expect(s.totalSpent == 150_000)
         #expect(s.totalLimit == 150_000)
-        #expect(s.budgetedSpent == 100_000)
-        #expect(s.unbudgetedSpent == 50_000)
         #expect(Set(s.unbudgeted.map(\.category)) == ["쇼핑", "미분류"])
     }
 

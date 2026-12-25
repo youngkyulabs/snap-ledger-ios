@@ -168,13 +168,13 @@ struct SyncCoordinatorTests {
         let nextMonth = Calendar.current.date(byAdding: .month, value: 1, to: noon) ?? noon
         context.insert(SavedEntry(date: nextMonth, amount: 1000, merchant: "A", csvFile: "future.csv"))
         context.insert(
-            CategoryBudget(category: "식비", monthlyLimit: 1000, effectiveFrom: CategoryBudgetStore.monthKey(from: noon))
+            CategoryBudget(category: "식비", monthlyLimit: 1000, effectiveFrom: MonthKey.of(noon))
         )
         try context.save()
 
         try SyncCoordinator().exportAll(in: context, pruneStale: true)
 
-        let budgetFile = BudgetCSVWriter.filename(forMonthKey: CSVWriter.monthKey(for: nextMonth))
+        let budgetFile = BudgetCSVWriter.filename(forMonthKey: MonthKey.of(nextMonth))
         #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent(budgetFile).path))
     }
 
@@ -182,7 +182,7 @@ struct SyncCoordinatorTests {
         let context = try makeContext()
         insertEntry(context, day: 1, amount: 100, merchant: "A")
         try context.save()
-        #expect(throws: SyncCoordinator.SyncError.self) {
+        #expect(throws: CSVFolderAccess.AccessError.self) {
             try SyncCoordinator().exportAll(in: context, pruneStale: false)
         }
     }

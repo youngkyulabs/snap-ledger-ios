@@ -51,7 +51,7 @@ struct CategoryEntriesView: View {
             }
         }
         .navigationTitle(detail.category)
-        .navigationSubtitle("\(ledgerMonthLabel(detail.monthKey)) 합계 \(total.formatted(.number))원")
+        .navigationSubtitle("\(MonthKey.label(detail.monthKey)) 합계 \(total.formatted(.number))원")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -6,11 +6,11 @@ import Testing
 
 /// Verifies that a date the model left empty, or gave without the text printing it, is read from the source text near the payment's amount.
 @MainActor
-struct ExtractionServiceSourceDateTests {
+struct ExtractionRulesSourceDateTests {
     private let today = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 12))!
 
     private func normalizedDate(_ date: String, amount: Int, source: String) -> String? {
-        FoundationModelsExtractionService.normalize(
+        ExtractionRules.normalize(
             PaymentExtraction(transactions: [
                 PaymentTransaction(date: date, amount: amount, merchant: "가맹점", category: "", items: []),
             ]),
@@ -79,7 +79,7 @@ struct ExtractionServiceSourceDateTests {
 
     @Test func readsOnlyTheAmountLineWhenSeveralPaymentsCameBack() {
         let source = "스타벅스\n4,800원\n12/01 08:10\n이마트\n52,000원\n11/30 18:00"
-        let out = FoundationModelsExtractionService.normalize(
+        let out = ExtractionRules.normalize(
             PaymentExtraction(transactions: [
                 PaymentTransaction(date: "", amount: 4800, merchant: "스타벅스", category: "", items: []),
                 PaymentTransaction(date: "", amount: 52000, merchant: "이마트", category: "", items: []),
@@ -117,7 +117,7 @@ struct ExtractionServiceSourceDateTests {
 
     @Test func replacesEachPaymentsDateFromItsOwnAmountLine() {
         let source = "스타벅스\n4,800원 승인 11/30 08:10\n이마트\n52,000원 승인 11/29 18:00"
-        let out = FoundationModelsExtractionService.normalize(
+        let out = ExtractionRules.normalize(
             PaymentExtraction(transactions: [
                 PaymentTransaction(date: "2026-12-02", amount: 4800, merchant: "스타벅스", category: "", items: []),
                 PaymentTransaction(date: "2026-12-02", amount: 52000, merchant: "이마트", category: "", items: []),
@@ -149,7 +149,7 @@ struct ExtractionServiceSourceDateTests {
 
     @Test func replacesTodayWithLastYearsDateAcrossNewYear() {
         let newYear = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 12))!
-        let out = FoundationModelsExtractionService.normalize(
+        let out = ExtractionRules.normalize(
             PaymentExtraction(transactions: [
                 PaymentTransaction(date: "2027-01-01", amount: 12500, merchant: "스타벅스", category: "", items: []),
             ]),
@@ -161,12 +161,12 @@ struct ExtractionServiceSourceDateTests {
 
     @Test(arguments: ["10/8 결제", "10.08", "10월 8일", "2026-10-08", "10 / 08"])
     func monthDayIsWritten(text: String) {
-        #expect(FoundationModelsExtractionService.monthDayIsWritten("2026-10-08", in: text))
+        #expect(ExtractionRules.monthDayIsWritten("2026-10-08", in: text))
     }
 
     @Test(arguments: ["10/80", "110/8", "10/18", "8/10", "1008"])
     func monthDayIsNotWritten(text: String) {
-        #expect(FoundationModelsExtractionService.monthDayIsWritten("2026-10-08", in: text) == false)
+        #expect(ExtractionRules.monthDayIsWritten("2026-10-08", in: text) == false)
     }
 
     @Test func leavesDateEmptyWhenTextHasNoDate() {

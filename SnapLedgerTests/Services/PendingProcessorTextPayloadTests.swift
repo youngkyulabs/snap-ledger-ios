@@ -135,7 +135,7 @@ struct PendingProcessorTextPayloadTests {
         await processor.process(pending, in: ctx)
 
         #expect(pending.state == .failed)
-        #expect(pending.failureMessage == PendingProcessor.noPaymentSignalTextReason)
+        #expect(!pending.isRetryable)
         let parsed = try ctx.fetch(FetchDescriptor<ParsedEntry>())
         #expect(parsed.isEmpty)
     }
@@ -158,7 +158,7 @@ struct PendingProcessorTextPayloadTests {
 
         #expect(pending.state == .failed)
         #expect(pending.failureMessage != nil)
-        #expect(PendingProcessor.isRetryable(failureMessage: pending.failureMessage))
+        #expect(pending.isRetryable)
     }
 
     @Test func drainReconcilesSharedTextFiles() async throws {
@@ -218,13 +218,5 @@ struct PendingProcessorTextPayloadTests {
 
         #expect(captured.text == text)
         #expect(pending.state == .done)
-    }
-
-    @Test func textNoPaymentSignalFailureIsNotRetryable() {
-        #expect(
-            PendingProcessor.isRetryable(
-                failureMessage: PendingProcessor.noPaymentSignalTextReason
-            ) == false
-        )
     }
 }
