@@ -102,6 +102,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     PendingProcessor.swift           # @MainActor pipeline: reconcile inbox → OCR (images) / read text (.txt) → heuristic → extract → ParsedEntry
                                      #            + DrainState (shared per process): drain serialization, rerun-on-request, in-flight set that requeue skips
                                      #            + deletes a row flagged discardsWhenNothingFound (intent text) with its file when nothing is extracted
+                                     #            + requeueFailedOnce: a failed extraction runs again once, when the Review tab next becomes active (PendingImage.autoRetried)
     SaveCoordinator.swift            # Confirm review → SavedEntry creation + CSV export + category learning
                                      #            + a failed save undoes only its own changes (the review editor edits entries in place)
     CategoryLearner.swift            # Merchant → category learning & lookup (a receipt item is looked up as "<merchant> - <item>" first, then by merchant)
@@ -112,6 +113,7 @@ SnapLedger/                          # Main app target (synchronized root group)
     CandidateAutoFill.swift          # Auto-fill category/amount by merchant on new review entry (pure)
     EntryReorder.swift               # Drag-and-drop item reordering → sortOrder recalculation (pure, shared with reconciliation items)
     EntrySaveValidation.swift        # Required field validation before saving review entry (pure; a 0 amount saves only when typed)
+    ReviewQueue.swift                # Review count = entries in review + failed items (title, tab badge, icon badge, reminder all use it)
     ReviewAmountInput.swift          # Review amount field ↔ ParsedEntry (amount + amountEntered), so a typed 0 differs from an empty field
     ReviewDateStatus.swift           # Flags dates outside normal range (today/yesterday) → tooOld/future warnings (pure, relative to entry.createdAt)
     ReconciledMonthWarning.swift     # Warns before adding an entry to a closed month whose reconciliation balanced (pure) + ReconciledMonthGuard (fetches that month's reconciliation rows and saved entries at save time)
@@ -179,11 +181,11 @@ SnapLedger/                          # Main app target (synchronized root group)
     Background/BackgroundRefresh.swift          # BGAppRefreshTask
     Intents/AddExpenseFromImageIntent.swift     # AppIntent (Spotlight/Siri): image → InboxIntentRunner
     Intents/AddExpenseFromTextIntent.swift      # AppIntent for payment text (Shortcuts automations) + IntentTextInput (pure: trim, 2,000 cap, payment-signal gate)
-    Intents/InboxIntentRunner.swift             # Writes the inbox file + row, starts a drain, waits up to 20 s for that file → InboxIntentOutcome (dialog copy)
+    Intents/InboxIntentRunner.swift             # Writes the inbox file + row, starts a drain, waits up to 20 s for that file → InboxIntentOutcome (dialog copy), then updates the badge and reminder
     Intents/SnapLedgerShortcuts.swift           # AppShortcutsProvider
     Notifications/NotificationScheduler.swift   # UNUserNotification wrapper
     Notifications/ReminderContent.swift         # pure: time/count → body & single-fire trigger
-    Notifications/ReminderRefresher.swift       # Reschedules/clears notifications from settings & pending count (shared by ContentView & BGTask)
+    Notifications/ReminderRefresher.swift       # Reschedules/clears notifications from settings & review count (ContentView, BGTask, intents)
 
 SnapLedgerShareExtension/            # Share Extension target (synchronized root group, separate)
   ShareViewController.swift          # Silent UIVC, copies NSItemProvider images and shared plain text (as UUID.txt) to App Group inbox
@@ -296,5 +298,5 @@ e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWith
 ## Known Limitations (Intentional, Verify Before Modifying)
 
 - If Foundation Models is unavailable on the simulator, inbox processing drain is skipped entirely and the Review tab appears empty. Inbox files remain queued and are processed on real devices.
-- Reminder notification copy is baked-in with the pending count at the time of scheduling (iOS local notifications cannot recompute copy at trigger time). Mitigation: schedules only the **next single occurrence** (`ReminderContent.trigger`) rather than a recurring trigger, and reloads on all app activity opportunities (scenePhase `.active`/`.background`, BGTask) via `ReminderRefresher.refresh`. Force-quitting the app suspends BGTask, allowing at most one stale notification — acceptable under iOS constraints.
+- Reminder notification copy is baked-in with the pending count at the time of scheduling (iOS local notifications cannot recompute copy at trigger time). Mitigation: schedules only the **next single occurrence** (`ReminderContent.trigger`) rather than a recurring trigger, and reloads on all app activity opportunities (scenePhase `.active`/`.background`, BGTask, a finished intent) via `ReminderRefresher.refresh`. Force-quitting the app suspends BGTask, allowing at most one stale notification — acceptable under iOS constraints.
 - Share Extension UI may have its detent hint (`preferredContentSize`) ignored by some host apps. Works properly in standard system hosts (Photos, Safari, Messages).

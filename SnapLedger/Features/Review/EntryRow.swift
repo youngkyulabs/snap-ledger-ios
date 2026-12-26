@@ -14,6 +14,12 @@ struct EntryRow: View {
         return note
     }
 
+    /// Shows the year only when it is not this one, so a date a year off stands out.
+    private var dateFormat: Date.FormatStyle {
+        let format = Date.FormatStyle.dateTime.month().day().weekday(.abbreviated).locale(Locale(identifier: "ko_KR"))
+        return Calendar.current.isDate(entry.date, equalTo: .now, toGranularity: .year) ? format : format.year()
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
@@ -33,9 +39,16 @@ struct EntryRow: View {
                     }
                 }
             }
-            Text(entry.date, format: .dateTime.month().day().weekday(.abbreviated).locale(Locale(identifier: "ko_KR")))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                Text(entry.date, format: dateFormat)
+                    .foregroundStyle(.secondary)
+                if let warning = ReviewDateCheck.status(for: entry.date, now: entry.createdAt).warningMessage {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .accessibilityLabel(warning)
+                }
+            }
+            .font(.caption)
         }
         .padding(.vertical, 2)
         .contentShape(.rect)

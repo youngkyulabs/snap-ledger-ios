@@ -25,6 +25,7 @@ struct ReconciledSwipeContext: Identifiable {
 struct ReviewListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \ParsedEntry.createdAt, order: .reverse) private var allEntries: [ParsedEntry]
     @Query(sort: \PendingImage.receivedAt, order: .reverse) private var allPending: [PendingImage]
     @State private var editingEntry: ParsedEntry?
@@ -100,6 +101,9 @@ struct ReviewListView: View {
                                         EntryRow(entry: entry)
                                     }
                                     .buttonStyle(.plain)
+                                    .swipeActions(edge: .leading) {
+                                        saveButton(for: entry)
+                                    }
                                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                         // Use red tint without destructive role to prevent SwiftUI query animation flicker.
                                         Button {
@@ -108,14 +112,11 @@ struct ReviewListView: View {
                                             Label("삭제", systemImage: "trash")
                                         }
                                         .tint(.red)
-                                        Button {
-                                            handleSwipeSave(entry: entry)
-                                        } label: {
-                                            Label("저장", systemImage: "checkmark")
-                                        }
-                                        .tint(.green)
+                                        saveButton(for: entry)
                                     }
                                 }
+                            } footer: {
+                                Text("오른쪽으로 끝까지 밀면 바로 저장돼요.")
                             }
                         }
                     }
@@ -127,7 +128,7 @@ struct ReviewListView: View {
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: pendingEntries.isEmpty && processingPending.isEmpty && failedPending.isEmpty)
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: processingPending.count)
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: failedPending.count)
-            .navigationTitle("검토 (\(pendingEntries.count))")
+            .navigationTitle("검토 (\(ReviewQueue.count(entries: allEntries, items: allPending)))")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     addSourceMenu
@@ -184,6 +185,9 @@ struct ReviewListView: View {
             }
         }
         .messageAlert("가져오기 실패", message: $importError)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { retryFailedOnce() }
+        }
         .alert(
             "이 항목을 삭제할까요?",
             isPresented: $pendingToDelete.isPresent(),
@@ -315,6 +319,15 @@ struct ReviewListView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private func saveButton(for entry: ParsedEntry) -> some View {
+        Button {
+            handleSwipeSave(entry: entry)
+        } label: {
+            Label("저장", systemImage: "checkmark")
+        }
+        .tint(.green)
+    }
+
     private func handleSwipeSave(entry: ParsedEntry) {
         if !EntrySaveValidation.canSaveReview(entry) {
             swipeError = "이 항목은 비어 있어요. 항목을 눌러 값을 채운 뒤 저장하세요."
@@ -440,6 +453,14 @@ extension ReviewListView {
     fileprivate func clearFailedPending() {
         for pending in failedPending {
             deleteFailedPending(pending)
+        }
+    }
+
+    /// Leaves items alone while one is open for manual entry, since saving there deletes its row.
+    fileprivate func retryFailedOnce() {
+        guard isFMAvailable, failedManual == nil else { return }
+        if PendingProcessor.make(in: modelContext).requeueFailedOnce(in: modelContext) {
+            Task { await drain() }
         }
     }
 
