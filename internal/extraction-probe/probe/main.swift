@@ -8,7 +8,7 @@ import FoundationModels
 //   B1 = photo, then the OCR text, same instructions
 //   B2 = B1 plus one instruction line about the photo
 //   R  = the app's own FoundationModelsExtractionService.extract(from:imageURL:) (route decided by the app)
-//   X  = the app's own FoundationModelsExtractionService.extract(from:) (clamp, retry and post-processing as shipped)
+//   X  = the app's own FoundationModelsExtractionService.extract(from:), or extractSharedText(_:) for .txt files (clamp, retry and post-processing as shipped)
 
 struct Case: Decodable {
     let id: String
@@ -87,7 +87,8 @@ func record(_ c: Case, _ cond: Cond, run: Int, text: String, url: URL, instructi
         #if !ROUTED
         if cond == .X {
             let service = FoundationModelsExtractionService(customGuide: "", categories: AppSettings.defaultPresets)
-            let normalized = try await service.extract(from: text)
+            let isText = c.file.hasSuffix(".txt")
+            let normalized = isText ? try await service.extractSharedText(text) : try await service.extract(from: text)
             let elapsed = ContinuousClock.now - start
             return Rec(id: c.id, cat: c.cat, cond: cond.rawValue, run: run, gated: false, routed: nil,
                        entries: entries(CandidateHeuristics.enrich(normalized, ocrText: text)), raw: [],
@@ -144,7 +145,11 @@ struct Probe {
         let ocrDir = corpus.appendingPathComponent("ocr")
         try FileManager.default.createDirectory(at: ocrDir, withIntermediateDirectories: true)
         for c in cases {
-            let text = try await ocr.recognize(imageURL: corpus.appendingPathComponent(c.file))
+            let file = corpus.appendingPathComponent(c.file)
+            // Shared text skips OCR, as in the app.
+            let text = c.file.hasSuffix(".txt")
+                ? try String(contentsOf: file, encoding: .utf8)
+                : try await ocr.recognize(imageURL: file)
             texts[c.id] = text
             try text.write(to: ocrDir.appendingPathComponent("\(c.id).txt"), atomically: true, encoding: .utf8)
         }

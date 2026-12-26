@@ -21,6 +21,7 @@ scratch directory `$W` outside the repo.
 | `holdout/` | The second held-out set: brief and generator (strata S1–S4), used for the image-route gate. |
 | `holdout3/` | The third held-out set: brief and generator (strata B1–B3), used for the mixed-screen gate. |
 | `noise/` | Screenshot-automation noise set: `gen_noise.py` (40 everyday screens that are not payments, strata N1–N5) and `summarize.py` (each run as gated / empty / entry / error). |
+| `withdrawal/` | Bank deposit/withdrawal notices as text (`dev`, `holdout`, `edge`), their gates and results. |
 | `results/` | Raw records and OCR texts of past runs, so numbers can be re-scored without the model. |
 | `checks/` | One-off probes: model capabilities, `reasoningLevel` rejection, iOS 27 error types. |
 

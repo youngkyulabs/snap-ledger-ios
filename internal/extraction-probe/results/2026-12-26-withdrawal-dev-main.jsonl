@@ -1,0 +1,90 @@
+{"gated":false,"cat":"W","outTok":0,"ms":2550,"cond":"X","entries":[{"i":"","a":"182000","d":"2026-12-24","m":"한빛아파트관리비"}],"inTok":0,"run":1,"raw":[],"id":"d-w01"}
+{"gated":false,"cat":"W","outTok":0,"ms":2461,"cond":"X","entries":[{"i":"","a":"69800","d":"2026-12-21","m":"SKT통신요금"}],"inTok":0,"run":1,"raw":[],"id":"d-w02"}
+{"gated":false,"cat":"W","outTok":0,"ms":1822,"cond":"X","entries":[{"i":"","a":"550000","d":"2026-12-25","m":"박정호"}],"inTok":0,"run":1,"raw":[],"id":"d-w03"}
+{"gated":false,"cat":"W","outTok":0,"ms":2073,"cond":"X","entries":[{"i":"","a":"45300","d":"2026-12-23","m":"서울도시가스"}],"inTok":0,"run":1,"raw":[],"id":"d-w04"}
+{"gated":false,"cat":"W","outTok":0,"ms":2181,"cond":"X","entries":[{"i":"출금","a":"33000","d":"2026-12-22","m":"우리은행"}],"inTok":0,"run":1,"raw":[],"id":"d-w05"}
+{"gated":false,"cat":"W","outTok":0,"ms":1856,"cond":"X","entries":[{"i":"","a":"89000","m":"입출금통장","d":""}],"inTok":0,"run":1,"raw":[],"id":"d-w06"}
+{"gated":false,"cat":"W","outTok":0,"ms":1903,"cond":"X","entries":[{"i":"","a":"500000","m":"토스뱅크","d":""}],"inTok":0,"run":1,"raw":[],"id":"d-w07"}
+{"gated":false,"cat":"W","outTok":0,"ms":2340,"cond":"X","entries":[{"i":"","a":"17000","d":"2026-12-24","m":"출금17"}],"inTok":0,"run":1,"raw":[],"id":"d-w08"}
+{"gated":false,"cat":"W","outTok":0,"ms":2368,"cond":"X","entries":[{"i":"출금","a":"120000","m":"IBK기업","d":"2026-12-20"}],"inTok":0,"run":1,"raw":[],"id":"d-w09"}
+{"gated":false,"cat":"W","outTok":0,"ms":2193,"cond":"X","entries":[{"i":"","a":"39900","d":"","m":"코웨이렌탈"}],"inTok":0,"run":1,"raw":[],"id":"d-w10"}
+{"gated":false,"cat":"W","outTok":0,"ms":1720,"cond":"X","entries":[{"i":"","a":"312450","d":"","m":"신한은행"}],"inTok":0,"run":1,"raw":[],"id":"d-w11"}
+{"gated":false,"cat":"W","outTok":0,"ms":2290,"cond":"X","entries":[{"i":"","a":"213450","m":"푸른숲어린이집","d":""}],"inTok":0,"run":1,"raw":[],"id":"d-w12"}
+{"gated":false,"cat":"D","outTok":0,"ms":1957,"cond":"X","entries":[{"i":"","a":"100000","m":"홍OO","d":"2026-12-24"}],"inTok":0,"run":1,"raw":[],"id":"d-d01"}
+{"gated":false,"cat":"D","outTok":0,"ms":1959,"cond":"X","entries":[{"i":"","a":"50000","d":"","m":"내 입출금통장"}],"inTok":0,"run":1,"raw":[],"id":"d-d02"}
+{"gated":false,"cat":"D","outTok":0,"ms":2618,"cond":"X","entries":[{"i":"","a":"3250000","m":"(주)하늘소프트급여","d":"2026-12-26"}],"inTok":0,"run":1,"raw":[],"id":"d-d03"}
+{"gated":false,"cat":"D","outTok":0,"ms":2083,"cond":"X","entries":[{"i":"이자 입금","a":"1234","m":"토스뱅크","d":""}],"inTok":0,"run":1,"raw":[],"id":"d-d04"}
+{"gated":false,"cat":"D","outTok":0,"ms":2028,"cond":"X","entries":[{"i":"","a":"30000","m":"이수진","d":"2026-12-23"}],"inTok":0,"run":1,"raw":[],"id":"d-d05"}
+{"gated":false,"cat":"D","outTok":0,"ms":2357,"cond":"X","entries":[{"i":"국세환급금","a":"84200","m":"우리은행","d":"2026-12-26"}],"inTok":0,"run":1,"raw":[],"id":"d-d06"}
+{"gated":false,"cat":"N","outTok":0,"ms":2319,"cond":"X","entries":[{"i":"","a":"842300","d":"2026-12-26","m":"FBS출금"}],"inTok":0,"run":1,"raw":[],"id":"d-n01"}
+{"gated":false,"cat":"N","outTok":0,"ms":1899,"cond":"X","entries":[{"i":"","a":"615200","d":"","m":"출금 615,200원"}],"inTok":0,"run":1,"raw":[],"id":"d-n02"}
+{"gated":false,"cat":"N","outTok":0,"ms":1861,"cond":"X","entries":[{"i":"","a":"734100","d":"","m":"신한은행"}],"inTok":0,"run":1,"raw":[],"id":"d-n03"}
+{"gated":false,"cat":"N","outTok":0,"ms":1851,"cond":"X","entries":[{"i":"","a":"300000","d":"2026-12-21","m":"정기적금"}],"inTok":0,"run":1,"raw":[],"id":"d-n04"}
+{"gated":false,"cat":"N","outTok":0,"ms":1795,"cond":"X","entries":[{"i":"","a":"200000","d":"","m":"토스뱅크"}],"inTok":0,"run":1,"raw":[],"id":"d-n05"}
+{"gated":false,"cat":"N","outTok":0,"ms":1978,"cond":"X","entries":[{"i":"","a":"1000000","d":"2026-12-26","m":"우리은행"}],"inTok":0,"run":1,"raw":[],"id":"d-n06"}
+{"gated":false,"cat":"N","outTok":0,"ms":1588,"cond":"X","entries":[{"i":"","a":"182000","d":"","m":"자동이체 예정"}],"inTok":0,"run":1,"raw":[],"id":"d-n07"}
+{"gated":false,"cat":"N","outTok":0,"ms":1299,"cond":"X","entries":[],"inTok":0,"run":1,"raw":[],"id":"d-n08"}
+{"gated":false,"cat":"C","outTok":0,"ms":2183,"cond":"X","entries":[{"i":"","a":"12500","m":"스타벅스 역삼점","d":"2026-12-24"}],"inTok":0,"run":1,"raw":[],"id":"d-c01"}
+{"gated":false,"cat":"C","outTok":0,"ms":2345,"cond":"X","entries":[{"i":"","a":"38000","d":"2026-12-23","m":"한우마을"}],"inTok":0,"run":1,"raw":[],"id":"d-c02"}
+{"gated":false,"cat":"C","outTok":0,"ms":2148,"cond":"X","entries":[{"i":"","a":"45000","d":"2026-12-22","m":"삼성1234"}],"inTok":0,"run":1,"raw":[],"id":"d-c03"}
+{"gated":false,"cat":"C","outTok":0,"ms":2082,"cond":"X","entries":[{"i":"","a":"8900","m":"이디야커피","d":"2026-12-21"}],"inTok":0,"run":1,"raw":[],"id":"d-c04"}
+{"gated":false,"cat":"W","outTok":0,"ms":2408,"cond":"X","entries":[{"i":"","a":"182000","m":"한빛아파트관리비","d":"2026-12-24"}],"inTok":0,"run":2,"raw":[],"id":"d-w01"}
+{"gated":false,"cat":"W","outTok":0,"ms":2399,"cond":"X","entries":[{"i":"","a":"69800","d":"2026-12-21","m":"SKT통신요금"}],"inTok":0,"run":2,"raw":[],"id":"d-w02"}
+{"gated":false,"cat":"W","outTok":0,"ms":1813,"cond":"X","entries":[{"i":"","a":"550000","m":"박정호","d":"2026-12-25"}],"inTok":0,"run":2,"raw":[],"id":"d-w03"}
+{"gated":false,"cat":"W","outTok":0,"ms":2055,"cond":"X","entries":[{"i":"","a":"45300","m":"서울도시가스","d":"2026-12-23"}],"inTok":0,"run":2,"raw":[],"id":"d-w04"}
+{"gated":false,"cat":"W","outTok":0,"ms":1773,"cond":"X","entries":[{"i":"","a":"33000","d":"2026-12-22","m":"우리은행"}],"inTok":0,"run":2,"raw":[],"id":"d-w05"}
+{"gated":false,"cat":"W","outTok":0,"ms":1778,"cond":"X","entries":[{"i":"","a":"89000","m":"출금","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-w06"}
+{"gated":false,"cat":"W","outTok":0,"ms":1853,"cond":"X","entries":[{"i":"","a":"500000","m":"토스뱅크","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-w07"}
+{"gated":false,"cat":"W","outTok":0,"ms":2281,"cond":"X","entries":[{"i":"","a":"17000","m":"출금17","d":"2026-12-24"}],"inTok":0,"run":2,"raw":[],"id":"d-w08"}
+{"gated":false,"cat":"W","outTok":0,"ms":2366,"cond":"X","entries":[{"i":"출금","a":"120000","m":"[IBK기업]","d":"2026-12-20"}],"inTok":0,"run":2,"raw":[],"id":"d-w09"}
+{"gated":false,"cat":"W","outTok":0,"ms":2149,"cond":"X","entries":[{"i":"","a":"39900","m":"코웨이렌탈","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-w10"}
+{"gated":false,"cat":"W","outTok":0,"ms":1676,"cond":"X","entries":[{"i":"","a":"312450","m":"신한은행","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-w11"}
+{"gated":false,"cat":"W","outTok":0,"ms":2237,"cond":"X","entries":[{"i":"","a":"213450","d":"","m":"푸른숲어린이집"}],"inTok":0,"run":2,"raw":[],"id":"d-w12"}
+{"gated":false,"cat":"D","outTok":0,"ms":1909,"cond":"X","entries":[{"i":"","a":"100000","d":"2026-12-24","m":"홍OO"}],"inTok":0,"run":2,"raw":[],"id":"d-d01"}
+{"gated":false,"cat":"D","outTok":0,"ms":1849,"cond":"X","entries":[{"i":"","a":"50000","m":"내 입출금통장","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-d02"}
+{"gated":false,"cat":"D","outTok":0,"ms":1902,"cond":"X","entries":[{"i":"","a":"3250000","m":"(주)하늘소프트","d":"2026-12-24"}],"inTok":0,"run":2,"raw":[],"id":"d-d03"}
+{"gated":false,"cat":"D","outTok":0,"ms":2062,"cond":"X","entries":[{"i":"이자 입금","a":"1234","m":"토스뱅크","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-d04"}
+{"gated":false,"cat":"D","outTok":0,"ms":2235,"cond":"X","entries":[{"i":"","a":"30000","m":"이수진","d":"2026-12-23"}],"inTok":0,"run":2,"raw":[],"id":"d-d05"}
+{"gated":false,"cat":"D","outTok":0,"ms":2109,"cond":"X","entries":[{"i":"국세환급금","a":"84200","m":"우리은행","d":"2026-12-22"}],"inTok":0,"run":2,"raw":[],"id":"d-d06"}
+{"gated":false,"cat":"N","outTok":0,"ms":2226,"cond":"X","entries":[{"i":"","a":"842300","m":"FBS출금","d":"2026-12-26"}],"inTok":0,"run":2,"raw":[],"id":"d-n01"}
+{"gated":false,"cat":"N","outTok":0,"ms":1838,"cond":"X","entries":[{"i":"","a":"615200","m":"입출금통장","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-n02"}
+{"gated":false,"cat":"N","outTok":0,"ms":1808,"cond":"X","entries":[{"i":"","a":"734100","m":"신한은행","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-n03"}
+{"gated":false,"cat":"N","outTok":0,"ms":2017,"cond":"X","entries":[{"i":"","a":"300000","m":"정기적금","d":"2026-12-21"}],"inTok":0,"run":2,"raw":[],"id":"d-n04"}
+{"gated":false,"cat":"N","outTok":0,"ms":1789,"cond":"X","entries":[{"i":"","a":"200000","m":"토스뱅크","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-n05"}
+{"gated":false,"cat":"N","outTok":0,"ms":1981,"cond":"X","entries":[{"i":"","a":"1000000","m":"우리은행","d":"2026-12-26"}],"inTok":0,"run":2,"raw":[],"id":"d-n06"}
+{"gated":false,"cat":"N","outTok":0,"ms":1718,"cond":"X","entries":[{"i":"","a":"182000","m":"자동이체 예정","d":""}],"inTok":0,"run":2,"raw":[],"id":"d-n07"}
+{"gated":false,"cat":"N","outTok":0,"ms":1285,"cond":"X","entries":[],"inTok":0,"run":2,"raw":[],"id":"d-n08"}
+{"gated":false,"cat":"C","outTok":0,"ms":2068,"cond":"X","entries":[{"i":"","a":"12500","m":"스타벅스 역삼점","d":"2026-12-24"}],"inTok":0,"run":2,"raw":[],"id":"d-c01"}
+{"gated":false,"cat":"C","outTok":0,"ms":2341,"cond":"X","entries":[{"i":"","a":"38000","m":"한우마을","d":"2026-12-23"}],"inTok":0,"run":2,"raw":[],"id":"d-c02"}
+{"gated":false,"cat":"C","outTok":0,"ms":2051,"cond":"X","entries":[{"i":"","a":"45000","m":"삼성1234","d":"2026-12-22"}],"inTok":0,"run":2,"raw":[],"id":"d-c03"}
+{"gated":false,"cat":"C","outTok":0,"ms":2015,"cond":"X","entries":[{"i":"","a":"8900","m":"이디야커피","d":"2026-12-21"}],"inTok":0,"run":2,"raw":[],"id":"d-c04"}
+{"gated":false,"cat":"W","outTok":0,"ms":2383,"cond":"X","entries":[{"i":"","a":"182000","d":"2026-12-24","m":"한빛아파트관리비"}],"inTok":0,"run":3,"raw":[],"id":"d-w01"}
+{"gated":false,"cat":"W","outTok":0,"ms":2339,"cond":"X","entries":[{"i":"","a":"69800","m":"SKT통신요금","d":"2026-12-21"}],"inTok":0,"run":3,"raw":[],"id":"d-w02"}
+{"gated":false,"cat":"W","outTok":0,"ms":1784,"cond":"X","entries":[{"i":"","a":"550000","m":"박정호","d":"2026-12-25"}],"inTok":0,"run":3,"raw":[],"id":"d-w03"}
+{"gated":false,"cat":"W","outTok":0,"ms":2021,"cond":"X","entries":[{"i":"","a":"45300","d":"2026-12-23","m":"서울도시가스"}],"inTok":0,"run":3,"raw":[],"id":"d-w04"}
+{"gated":false,"cat":"W","outTok":0,"ms":1984,"cond":"X","entries":[{"i":"","a":"33000","d":"2026-12-26","m":"우리은행"}],"inTok":0,"run":3,"raw":[],"id":"d-w05"}
+{"gated":false,"cat":"W","outTok":0,"ms":1808,"cond":"X","entries":[{"i":"","a":"89000","m":"입출금통장","d":""}],"inTok":0,"run":3,"raw":[],"id":"d-w06"}
+{"gated":false,"cat":"W","outTok":0,"ms":1877,"cond":"X","entries":[{"i":"","a":"500000","d":"","m":"토스뱅크"}],"inTok":0,"run":3,"raw":[],"id":"d-w07"}
+{"gated":false,"cat":"W","outTok":0,"ms":2321,"cond":"X","entries":[{"i":"","a":"17000","m":"출금17","d":"2026-12-24"}],"inTok":0,"run":3,"raw":[],"id":"d-w08"}
+{"gated":false,"cat":"W","outTok":0,"ms":2443,"cond":"X","entries":[{"i":"출금","a":"120000","m":"[IBK기업]","d":"2026-12-20"}],"inTok":0,"run":3,"raw":[],"id":"d-w09"}
+{"gated":false,"cat":"W","outTok":0,"ms":2215,"cond":"X","entries":[{"i":"","a":"39900","d":"","m":"코웨이렌탈"}],"inTok":0,"run":3,"raw":[],"id":"d-w10"}
+{"gated":false,"cat":"W","outTok":0,"ms":1774,"cond":"X","entries":[{"i":"","a":"312450","d":"","m":"신한은행"}],"inTok":0,"run":3,"raw":[],"id":"d-w11"}
+{"gated":false,"cat":"W","outTok":0,"ms":2220,"cond":"X","entries":[{"i":"출금","a":"213450","m":"푸른숲어린이집","d":""}],"inTok":0,"run":3,"raw":[],"id":"d-w12"}
+{"gated":false,"cat":"D","outTok":0,"ms":1922,"cond":"X","entries":[{"i":"","a":"100000","d":"2026-12-24","m":"홍OO"}],"inTok":0,"run":3,"raw":[],"id":"d-d01"}
+{"gated":false,"cat":"D","outTok":0,"ms":1688,"cond":"X","entries":[{"i":"","a":"50000","m":"김민수 → 내 입출금통장(1234)","d":""}],"inTok":0,"run":3,"raw":[],"id":"d-d02"}
+{"gated":false,"cat":"D","outTok":0,"ms":2113,"cond":"X","entries":[{"i":"","a":"3250000","m":"(주)하늘소프트","d":"2026-12-26"}],"inTok":0,"run":3,"raw":[],"id":"d-d03"}
+{"gated":false,"cat":"D","outTok":0,"ms":2042,"cond":"X","entries":[{"i":"이자 입금","a":"1234","d":"","m":"토스뱅크"}],"inTok":0,"run":3,"raw":[],"id":"d-d04"}
+{"gated":false,"cat":"D","outTok":0,"ms":2258,"cond":"X","entries":[{"i":"","a":"30000","m":"농협 입금","d":"2026-12-23"}],"inTok":0,"run":3,"raw":[],"id":"d-d05"}
+{"gated":false,"cat":"D","outTok":0,"ms":2202,"cond":"X","entries":[{"i":"국세환급금","a":"84200","d":"2026-12-22","m":"우리은행"}],"inTok":0,"run":3,"raw":[],"id":"d-d06"}
+{"gated":false,"cat":"N","outTok":0,"ms":2339,"cond":"X","entries":[{"i":"FBS출금","a":"842300","m":"FBS","d":"2026-12-26"}],"inTok":0,"run":3,"raw":[],"id":"d-n01"}
+{"gated":false,"cat":"N","outTok":0,"ms":2035,"cond":"X","entries":[{"i":"","a":"615200","m":"출금 615,200원","d":""}],"inTok":0,"run":3,"raw":[],"id":"d-n02"}
+{"gated":false,"cat":"N","outTok":0,"ms":1870,"cond":"X","entries":[{"i":"","a":"734100","m":"신한은행","d":""}],"inTok":0,"run":3,"raw":[],"id":"d-n03"}
+{"gated":false,"cat":"N","outTok":0,"ms":2107,"cond":"X","entries":[{"i":"","a":"300000","m":"정기적금","d":"2026-12-21"}],"inTok":0,"run":3,"raw":[],"id":"d-n04"}
+{"gated":false,"cat":"N","outTok":0,"ms":1864,"cond":"X","entries":[{"i":"","a":"200000","m":"토스뱅크","d":""}],"inTok":0,"run":3,"raw":[],"id":"d-n05"}
+{"gated":false,"cat":"N","outTok":0,"ms":1874,"cond":"X","entries":[{"i":"","a":"1000000","m":"우리은행","d":"2026-12-22"}],"inTok":0,"run":3,"raw":[],"id":"d-n06"}
+{"gated":false,"cat":"N","outTok":0,"ms":1674,"cond":"X","entries":[{"i":"","a":"182000","d":"","m":"자동이체 예정"}],"inTok":0,"run":3,"raw":[],"id":"d-n07"}
+{"gated":false,"cat":"N","outTok":0,"ms":1353,"cond":"X","entries":[],"inTok":0,"run":3,"raw":[],"id":"d-n08"}
+{"gated":false,"cat":"C","outTok":0,"ms":1950,"cond":"X","entries":[{"i":"","a":"12500","d":"2026-12-24","m":"스타벅스 역삼점"}],"inTok":0,"run":3,"raw":[],"id":"d-c01"}
+{"gated":false,"cat":"C","outTok":0,"ms":2101,"cond":"X","entries":[{"i":"","a":"38000","m":"한우마을","d":"2026-12-23"}],"inTok":0,"run":3,"raw":[],"id":"d-c02"}
+{"gated":false,"cat":"C","outTok":0,"ms":2158,"cond":"X","entries":[{"i":"","a":"45000","m":"삼성1234","d":"2026-12-22"}],"inTok":0,"run":3,"raw":[],"id":"d-c03"}
+{"gated":false,"cat":"C","outTok":0,"ms":2154,"cond":"X","entries":[{"i":"","a":"8900","m":"이디야커피","d":"2026-12-21"}],"inTok":0,"run":3,"raw":[],"id":"d-c04"}

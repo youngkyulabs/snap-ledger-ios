@@ -98,6 +98,8 @@ SnapLedger/                          # Main app target (synchronized root group)
                                      #            + cardholder name / card product on the greeting line ("김민준 님, 현대 Z work 승인")
     ExtractionRules+SourceDate.swift # Date the model left empty, read from the text next to that payment's amount (or the text's only date)
     ExtractionService+Retry.swift    # One retry when every transaction echoes the prompt's placeholder merchant
+    BankNoticeRules.swift            # Bank deposit/withdrawal notices: is this text one, does it hold no new spending, its amount and date (pure)
+    ExtractionService+BankNotice.swift # Shared-text entry point: bank notices get a short prompt of their own, other text the usual path
     AppleIntelligenceStatus.swift    # FM availability → user-friendly copy (shared entry point for Settings/Onboarding/Review)
     PendingProcessor.swift           # @MainActor pipeline: reconcile inbox → OCR (images) / read text (.txt) → heuristic → extract → ParsedEntry
                                      #            + DrainState (shared per process): drain serialization, rerun-on-request, in-flight set that requeue skips
@@ -247,6 +249,9 @@ SnapLedgerUITests/                   # XCTest UI tests
 
 11. **Intents Queue Through the Drain (`InboxIntentRunner`)**
    Automations can fire several intents at once, so an intent writes its file and row, starts a drain in an unstructured `Task` (no intent's time limit can cut off a file another intent queued), and polls its own row by filename in fresh contexts for up to 20 s, under the system's 30 s intent limit. `DrainState` keeps extraction to one model session at a time; a file still waiting at the deadline reports "queued" and the app finishes it. The text intent queues only text with a payment signal (`IntentTextInput`) and flags its rows `discardsWhenNothingFound`: text that passes the loose gate (a comma number, "결제") yet yields no payment is deleted with its file, and the dialog reports the skip. A thrown extraction stays a retryable failed row, and image rows keep their failed row for manual entry. Cross-channel duplicates (SMS, push, Wallet) and cancellation or billing notices reach review like any other entry.
+
+12. **Bank Notices Take Their Own Path, From Text Only (`extractSharedText`, `BankNoticeRules`)**
+   The card prompt reads every deposit, card bill and savings transfer as spending, so `PendingProcessor` hands `.txt` files to `extractSharedText`, which routes text that reads as one bank notice (출금/입금/이체, or "<amount>원을 보냈어요") to a short prompt that also names the notice's kind. Word rules drop deposits, card bills, savings, own-account moves and scheduled, failed or cancelled debits before the model runs; the amount and date are read by code, because the model answered fees and the prompt has no date. A savings account the money leaves from ("내 비상금 통장 → 김영희") is cut before both the savings rule and the model, and a payee the notice does not print is left empty. Text with a card approval or order word, over 300 characters, or with several amounts (or one amount on several lines) keeps the card path, which is what it had before: a wrong route there costs a wrong entry in review, while a wrong drop loses a payment silently, so widen the drop rules only with a test for the spending they must keep. Screens read by OCR never take this path (measured: the words alone would catch 5 of 64 screens). Results and limits: `internal/extraction-probe/withdrawal/README.md`.
 
 ## Conventions
 
