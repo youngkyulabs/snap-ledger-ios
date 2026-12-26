@@ -368,4 +368,12 @@ struct StatisticsAggregationTests {
         #expect(trend.map(\.total) == [2000, 0])
         #expect(trend[0].deltaFromPrevious == nil)
     }
+
+    @Test(arguments: [
+        (0, "0"), (500, "500"), (1_500, "1.5천"), (2_000, "2천"),
+        (15_000, "1.5만"), (20_000, "2만"), (250_000, "25만"), (10_000_000, "1,000만"),
+    ])
+    func trendAxisLabelKeepsHalfSteps(amount: Int, expected: String) {
+        #expect(StatisticsAggregation.trendAxisLabel(for: amount) == expected)
+    }
 }

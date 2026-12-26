@@ -91,6 +91,26 @@ struct PendingProcessor {
         try? context.save()
     }
 
+    /// Queues each failed extraction again, one time per item. Returns whether anything was queued.
+    func requeueFailedOnce(in context: ModelContext) -> Bool {
+        let failed: [PendingImage]
+        do {
+            failed = try context.fetch(FetchDescriptor<PendingImage>())
+                .filter { $0.state == .failed && $0.isRetryable && !$0.autoRetried }
+        } catch {
+            log.error("auto retry fetch failed: \(String(describing: error))")
+            return false
+        }
+        guard !failed.isEmpty else { return false }
+        for pending in failed {
+            pending.autoRetried = true
+            pending.state = .queued
+            pending.failureMessage = nil
+        }
+        try? context.save()
+        return true
+    }
+
     /// Removes completed inbox images no longer referenced by pending entries.
     func cleanupResolvedImages(in context: ModelContext) {
         let parsedEntries: [ParsedEntry]

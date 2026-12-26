@@ -8,6 +8,14 @@ enum ReviewDateStatus {
     case future
 
     var isWarning: Bool { self == .tooOld || self == .future }
+
+    var warningMessage: String? {
+        switch self {
+        case .tooOld: "날짜가 예상보다 오래됐어요 — 확인해 주세요."
+        case .future: "날짜가 미래로 되어 있어요 — 확인해 주세요."
+        case .today, .yesterday: nil
+        }
+    }
 }
 
 enum ReviewDateCheck {

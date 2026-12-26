@@ -10,6 +10,7 @@ struct FailedImagesSection: View {
     var onClearAll: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isConfirmingClear = false
 
     var body: some View {
         Section {
@@ -30,12 +31,18 @@ struct FailedImagesSection: View {
             Text("자동 처리되지 않은 항목 \(failed.count)건")
                 .contentTransition(.numericText())
             Spacer()
-            Button("모두 정리") {
-                withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) {
-                    onClearAll()
+            Button("모두 정리") { isConfirmingClear = true }
+                .font(.caption)
+                .alert("\(failed.count)건을 모두 삭제할까요?", isPresented: $isConfirmingClear) {
+                    Button("삭제", role: .destructive) {
+                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) {
+                            onClearAll()
+                        }
+                    }
+                    Button("취소", role: .cancel) { }
+                } message: {
+                    Text("앱에 보관된 사진과 문구도 지워지고 되돌릴 수 없어요.")
                 }
-            }
-            .font(.caption)
         }
     }
 

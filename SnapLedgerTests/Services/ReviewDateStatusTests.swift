@@ -54,4 +54,11 @@ struct ReviewDateStatusTests {
         #expect(ReviewDateStatus.tooOld.isWarning == true)
         #expect(ReviewDateStatus.future.isWarning == true)
     }
+
+    @Test func onlyWarningsHaveAMessage() {
+        #expect(ReviewDateStatus.today.warningMessage == nil)
+        #expect(ReviewDateStatus.yesterday.warningMessage == nil)
+        #expect(ReviewDateStatus.tooOld.warningMessage?.contains("오래") == true)
+        #expect(ReviewDateStatus.future.warningMessage?.contains("미래") == true)
+    }
 }
