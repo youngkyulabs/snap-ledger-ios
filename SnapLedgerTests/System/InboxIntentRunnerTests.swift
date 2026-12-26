@@ -226,6 +226,26 @@ struct InboxIntentRunnerTests {
 
         _ = try await runner.run(writing: Data("가게 승인".utf8), fileExtension: "txt")
 
-        #expect(counts == [1])
+        #expect(counts.last == 1)
+    }
+
+    @Test func badgeAndReminderUpdateAgainWhenTheFileFinishesPastTheDeadline() async throws {
+        let container = try makeContainer()
+        let gate = OCRGate()
+        var runner = makeRunner(
+            container: container,
+            inbox: try makeInbox(),
+            extraction: GatedExtractionService(gate: gate),
+            deadline: .milliseconds(100)
+        )
+        var counts: [Int] = []
+        runner.updateReminders = { counts.append((try? ReviewQueue.count(in: $0)) ?? -1) }
+
+        let outcome = try await runner.run(writing: Data("가게 승인".utf8), fileExtension: "txt")
+        #expect(outcome == .queued)
+        #expect(counts == [0])
+
+        await gate.release()
+        try await waitUntil { counts == [0, 1] }
     }
 }

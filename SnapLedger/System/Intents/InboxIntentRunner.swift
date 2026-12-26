@@ -36,7 +36,7 @@ struct InboxIntentRunner {
     /// Kept under the system's 30-second intent limit; a file still waiting stays queued for the app.
     var deadline: Duration = .seconds(20)
     var pollInterval: Duration = .milliseconds(250)
-    /// Runs after the file is handled, since the app may not come to the foreground for a while.
+    /// Runs when the intent finishes and when its drain does, since the app may not come to the foreground for a while.
     var updateReminders: (ModelContext) async -> Void = { _ in }
 
     func run(
@@ -58,8 +58,10 @@ struct InboxIntentRunner {
 
         guard processor.extractionService.isAvailable else { return .queued }
         // Not tied to this intent's task, so its time limit cannot cut off files queued by others.
-        Task { [processor, container] in
+        Task { [processor, container, updateReminders] in
             await processor.drain(in: ModelContext(container))
+            // Files that finished past their intent's deadline are counted only here.
+            await updateReminders(ModelContext(container))
         }
         let outcome = await outcome(of: filename)
         await updateReminders(ModelContext(container))
