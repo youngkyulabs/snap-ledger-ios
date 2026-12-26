@@ -295,3 +295,15 @@ enum StatisticsAggregation {
         return Int(hash % UInt64(modulo))
     }
 }
+
+extension StatisticsAggregation {
+    /// Shortens an axis amount to 만 or 천 without rounding, so 15,000 reads "1.5만".
+    static func trendAxisLabel(for amount: Int) -> String {
+        func label(_ unit: Int, _ suffix: String) -> String {
+            (Double(amount) / Double(unit)).formatted(.number.precision(.fractionLength(0...2))) + suffix
+        }
+        if amount >= 10_000 { return label(10_000, "만") }
+        if amount >= 1_000 { return label(1_000, "천") }
+        return "\(amount)"
+    }
+}

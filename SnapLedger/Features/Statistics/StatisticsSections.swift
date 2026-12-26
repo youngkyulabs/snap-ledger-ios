@@ -203,7 +203,7 @@ private struct TrendChart: View {
                 AxisGridLine()
                 AxisValueLabel {
                     if let amount = value.as(Int.self) {
-                        Text(trendAxisLabel(for: amount))
+                        Text(StatisticsAggregation.trendAxisLabel(for: amount))
                             .font(.caption2)
                     }
                 }
@@ -216,18 +216,6 @@ private struct TrendChart: View {
     private func isSelected(_ point: StatisticsAggregation.TrendPoint) -> Bool {
         point.id.monthKey == selectedMonthKey
     }
-}
-
-private func trendAxisLabel(for amount: Int) -> String {
-    if amount >= 10_000 {
-        let value = Double(amount) / 10_000
-        return "\(Int(value.rounded(.toNearestOrEven)))만"
-    }
-    if amount >= 1_000 {
-        let value = Double(amount) / 1_000
-        return "\(Int(value.rounded(.toNearestOrEven)))천"
-    }
-    return "\(amount)"
 }
 
 private struct TrendRow: View {

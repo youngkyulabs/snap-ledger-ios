@@ -84,6 +84,13 @@ struct HistoryGroupingTests {
         #expect(dayEntries[1].merchant == "early")
     }
 
+    @Test func dayTitleShowsTheYearOnlyForOtherYears() {
+        let out = HistoryGrouping.group(
+            entries: [entry(2026, 1, 2), entry(2025, 12, 30)], now: date(2026, 1, 5), calendar: kst
+        )
+        #expect(out.map(\.days[0].title) == ["1월 2일 (금)", "2025년 12월 30일 (화)"])
+    }
+
     @Test func dayTitleIncludesKoreanWeekday() {
         let out = HistoryGrouping.group(entries: [entry(2026, 5, 17)], calendar: kst)
         let title = out[0].days[0].title
