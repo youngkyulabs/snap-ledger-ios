@@ -1,0 +1,36 @@
+{"raw":[],"cat":"W","id":"e-w01","gated":false,"ms":2402,"run":1,"inTok":0,"outTok":0,"entries":[{"a":"39900","d":"","m":"코웨이렌탈","i":""}],"cond":"X"}
+{"raw":[],"cat":"W","id":"e-w02","gated":false,"ms":2472,"run":1,"inTok":0,"outTok":0,"entries":[{"a":"52000","d":"","m":"동양생명보험","i":""}],"cond":"X"}
+{"raw":[],"id":"e-w03","cat":"W","gated":false,"ms":2365,"run":1,"inTok":0,"outTok":0,"entries":[{"d":"","i":"","m":"오지은","a":"50000"}],"cond":"X"}
+{"raw":[],"id":"e-w04","cat":"W","gated":false,"ms":2447,"run":1,"inTok":0,"outTok":0,"entries":[{"a":"4500","i":"","m":"빽다방 서초점","d":"2026-12-23"}],"cond":"X"}
+{"raw":[],"id":"e-w05","cat":"W","gated":false,"ms":2367,"run":1,"inTok":0,"outTok":0,"entries":[{"a":"12300","d":"","i":"","m":"비상금대출이자"}],"cond":"X"}
+{"raw":[],"cat":"W","id":"e-w06","gated":false,"ms":2405,"run":1,"inTok":0,"outTok":0,"entries":[{"m":"한지민","a":"100000","i":"","d":"2026-12-24"}],"cond":"X"}
+{"raw":[],"cat":"D","id":"e-d01","gated":false,"ms":2306,"run":1,"inTok":0,"outTok":0,"entries":[],"cond":"X"}
+{"raw":[],"cat":"D","id":"e-d02","gated":false,"ms":2366,"run":1,"inTok":0,"outTok":0,"entries":[],"cond":"X"}
+{"gated":false,"raw":[],"inTok":0,"id":"e-n01","ms":0,"cond":"X","cat":"N","run":1,"entries":[],"outTok":0}
+{"raw":[],"cat":"N","id":"e-n02","gated":false,"ms":0,"run":1,"inTok":0,"outTok":0,"entries":[],"cond":"X"}
+{"raw":[],"id":"e-c01","cat":"C","gated":false,"ms":5134,"run":1,"inTok":0,"outTok":0,"entries":[{"i":"","d":"","a":"35000","m":"하늘상점"}],"cond":"X"}
+{"raw":[],"id":"e-c02","cat":"C","gated":false,"ms":6192,"run":1,"inTok":0,"outTok":0,"entries":[{"a":"21000","i":"","d":"","m":"행복치킨"}],"cond":"X"}
+{"cond":"X","run":1,"inTok":0,"id":"e-w01","ms":1613,"cat":"W","gated":false,"entries":[{"i":"","d":"","m":"코웨이렌탈","a":"39900"}],"raw":[],"outTok":0}
+{"entries":[{"i":"","d":"","m":"동양생명보험","a":"52000"}],"cat":"W","inTok":0,"id":"e-w02","gated":false,"outTok":0,"ms":2418,"cond":"X","run":1,"raw":[]}
+{"raw":[],"run":1,"entries":[{"d":"","i":"","m":"오지은","a":"50000"}],"cat":"W","cond":"X","gated":false,"ms":2437,"id":"e-w03","outTok":0,"inTok":0}
+{"cond":"X","run":1,"inTok":0,"id":"e-w04","ms":2397,"cat":"W","gated":false,"entries":[{"i":"","d":"2026-12-23","m":"빽다방 서초점","a":"4500"}],"raw":[],"outTok":0}
+{"entries":[{"d":"","i":"","m":"비상금대출이자","a":"12300"}],"cat":"W","inTok":0,"id":"e-w05","gated":false,"outTok":0,"ms":2416,"cond":"X","run":1,"raw":[]}
+{"raw":[],"run":1,"entries":[{"i":"","d":"2026-12-24","m":"한지민","a":"100000"}],"cat":"W","cond":"X","gated":false,"ms":2374,"id":"e-w06","outTok":0,"inTok":0}
+{"cond":"X","run":1,"inTok":0,"id":"e-d01","ms":2391,"cat":"D","gated":false,"entries":[],"raw":[],"outTok":0}
+{"outTok":0,"gated":false,"raw":[],"run":1,"ms":2328,"cond":"X","entries":[],"id":"e-d02","cat":"D","inTok":0}
+{"entries":[],"cat":"N","inTok":0,"id":"e-n01","gated":false,"outTok":0,"ms":0,"cond":"X","run":1,"raw":[]}
+{"outTok":0,"gated":false,"raw":[],"run":1,"ms":0,"cond":"X","entries":[],"id":"e-n02","cat":"N","inTok":0}
+{"cat":"C","gated":false,"raw":[],"cond":"X","run":1,"id":"e-c01","entries":[{"i":"","d":"","a":"35000","m":"하늘상점"}],"outTok":0,"inTok":0,"ms":3634}
+{"cat":"C","gated":false,"raw":[],"cond":"X","run":1,"id":"e-c02","entries":[{"i":"","d":"","m":"행복치킨","a":"21000"}],"outTok":0,"inTok":0,"ms":5479}
+{"inTok":0,"id":"e-w01","cat":"W","entries":[{"a":"39900","i":"","d":"","m":"코웨이렌탈"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2061,"run":1}
+{"inTok":0,"id":"e-w02","cat":"W","entries":[{"a":"52000","i":"","d":"","m":"동양생명보험"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2451,"run":1}
+{"inTok":0,"id":"e-w03","cat":"W","entries":[{"a":"50000","i":"","d":"","m":"오지은"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2404,"run":1}
+{"inTok":0,"id":"e-w04","cat":"W","entries":[{"a":"4500","i":"","d":"2026-12-23","m":"빽다방 서초점"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2414,"run":1}
+{"inTok":0,"id":"e-w05","cat":"W","entries":[{"a":"12300","i":"","d":"","m":"비상금대출이자"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2398,"run":1}
+{"inTok":0,"id":"e-w06","cat":"W","entries":[{"a":"100000","i":"","d":"2026-12-24","m":"한지민"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2394,"run":1}
+{"inTok":0,"id":"e-d01","cat":"D","entries":[],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2341,"run":1}
+{"inTok":0,"id":"e-d02","cat":"D","entries":[],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":2343,"run":1}
+{"inTok":0,"outTok":0,"id":"e-n01","gated":false,"run":1,"cat":"N","ms":0,"raw":[],"entries":[],"cond":"X"}
+{"inTok":0,"id":"e-n02","cat":"N","entries":[],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":0,"run":1}
+{"inTok":0,"id":"e-c01","cat":"C","entries":[{"a":"35000","i":"","d":"","m":"하늘상점"}],"gated":false,"cond":"X","outTok":0,"raw":[],"ms":4392,"run":1}
+{"inTok":0,"outTok":0,"id":"e-c02","gated":false,"run":1,"cat":"C","ms":5830,"raw":[],"entries":[{"d":"","i":"","a":"21000","m":"행복치킨"}],"cond":"X"}

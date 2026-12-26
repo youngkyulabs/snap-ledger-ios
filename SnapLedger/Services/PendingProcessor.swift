@@ -180,7 +180,9 @@ struct PendingProcessor {
             // Skip extraction if no payment signals are detected in the source text
             let extraction: PaymentExtraction
             if CandidateHeuristics.hasPaymentSignal(sourceText) {
-                extraction = try await extractionService.extract(from: sourceText)
+                extraction = isText
+                    ? try await extractionService.extractSharedText(sourceText)
+                    : try await extractionService.extract(from: sourceText)
             } else {
                 log.info("skipping extraction: no payment signal in source text")
                 extraction = PaymentExtraction(transactions: [])

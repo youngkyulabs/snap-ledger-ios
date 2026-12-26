@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bank withdrawal/deposit notices as shared text (no images): python3 gen_withdrawal.py <out-dir>
 
-Writes <out-dir>/dev and <out-dir>/holdout, each with truth.json and one .txt per notice. All names, accounts and
+Writes <out-dir>/dev, <out-dir>/holdout and <out-dir>/edge, each with truth.json and one .txt per notice. All names, accounts and
 amounts are made up. Only the KB layout follows a published sample (KB 입출금자동통지서비스 page); the other banks'
 layouts are imitations. A notice reads as the Shortcuts notification variable gives it: title line, then body.
 
@@ -84,6 +84,22 @@ HOLDOUT = [
     ("C", "카카오뱅크\n체크카드 결제 4,800원\n세븐일레븐 역삼 | 12/21 23:10\n잔액 83,300원", spend("세븐일레븐", amount=4800, date="2026-12-21")),
 ]
 
+# Written after both sets were judged, for the wordings the shipped rules treat differently from the prototype.
+EDGE = [
+    ("W", "우리은행\n출금 39,900원\n코웨이렌탈\n다음 출금 예정일 1/24", spend("코웨이", amount=39900)),
+    ("W", "신한은행\n출금 52,000원\n동양생명보험\n본인이 신청하지 않았다면 고객센터로 연락해 주세요.", spend("동양생명", amount=52000)),
+    ("W", "토스뱅크\n내 계좌에서 50,000원을 보냈어요\n오지은", spend("오지은", amount=50000)),
+    ("W", "케이뱅크\n체크카드결제 4,500원 출금\n12/23 08:20 빽다방 서초점\n잔액 210,300원", spend("빽다방", amount=4500, date="2026-12-23")),
+    ("W", "카카오뱅크\n비상금대출이자 12,300원 출금\n내 통장(5678)", spend("대출이자", amount=12300)),
+    ("W", "하나은행 출금알림\n12/24 19:02 출금 100,000원\n받는분 한지민\n수수료 500원\n거래후잔액 733,000원", spend("한지민", amount=100000, date="2026-12-24")),
+    ("D", "국민은행\n타행이체 입금 420,000원\n강민호\n잔액 1,020,000원", None),
+    ("D", "우리은행\n12/24 급여이체 입금 2,940,000원\n(주)새봄전자", None),
+    ("N", "하나은행\n출금취소 17,000원\n넷플릭스\n잔액 1,019,300원", None),
+    ("N", "토스뱅크\n내 계좌로 300,000원을 옮겼어요", None),
+    ("C", "[하늘상점] 무통장입금이 확인되었습니다\n주문금액 35,000원", spend("하늘상점", amount=35000)),
+    ("C", "땡겨요\n주문을 받았어요\n행복치킨 21,000원 결제 완료", spend("행복치킨", amount=21000)),
+]
+
 
 def write(out, prefix, notices):
     os.makedirs(out, exist_ok=True)
@@ -102,3 +118,4 @@ def write(out, prefix, notices):
 if __name__ == "__main__":
     write(os.path.join(sys.argv[1], "dev"), "d", DEV)
     write(os.path.join(sys.argv[1], "holdout"), "h", HOLDOUT)
+    write(os.path.join(sys.argv[1], "edge"), "e", EDGE)

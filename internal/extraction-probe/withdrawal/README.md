@@ -3,7 +3,8 @@
 Question: can the notification automation (1.6) also take bank withdrawal notices, so that automatic debits reach
 review without a separate recurring-expense feature?
 
-`gen_withdrawal.py <out>` writes `dev` (to look at and tune on) and `holdout` (judged once, after any rule change).
+`gen_withdrawal.py <out>` writes `dev` (to look at and tune on), `holdout` (judged once, after any rule change) and
+`edge` (wordings the shipped rules treat differently from the prototype; tuned on, so no evidence of accuracy).
 Text only; the probe reads `.txt` files as shared text. `score_withdrawal.py <corpus> <records.jsonl>` scores them.
 
 ## Gates, fixed on 2026-12-26 before the first model run
@@ -23,7 +24,7 @@ then judged on `holdout`. Still failing: stop and report.
 
 ## Result, 2026-12-26 (Mac model, macOS 27.3)
 
-The prototype is `ExtractionService+BankNotice.swift`: text with a deposit/withdrawal word and no card approval word
+The prototype (`ExtractionService+BankNotice.swift` here at commit 5d8751b): text with a deposit/withdrawal word and no card approval word
 skips the card prompt. Word rules drop deposits, card bills, savings and failed or scheduled debits; the rest goes to
 a short bank-only prompt, and code reads the date. Card approvals keep the shipped path. `dev` took one extra pass
 (comma after a date, item name as payee, money sent to a person) before the rules were frozen.
@@ -44,16 +45,35 @@ wrote both sets and the rules, and only the KB layout follows a published sample
 shipping. On main, deposits already reach review as spending when a bank app is automated or its text is shared.
 The word routing suits text only: it would also catch 5 of 64 tuning and noise screens.
 
+## Shipped code, 2026-12-26
+
+The app version (`BankNoticeRules`, `ExtractionService+BankNotice` in `SnapLedger/Services`) reads the amount in code,
+hides a "다음 출금 예정일" from the model, and routes or drops fewer texts than the prototype: orders and shop
+bank-transfer confirmations, several notices at once and text over 300 characters keep the card path, and a source
+account, a fraud warning or a check card no longer drops a payment.
+
+| | dev | holdout | edge |
+|---|---|---|---|
+| W amount and name | 36/36 | 33/36 (92%) | 18/18 |
+| W printed date | 24/24 | 30/30 | 6/6 |
+| D entries | 0/18 | 0/18 | 0/6 |
+| N entries | 0/24 | 6/24 (25%) | 0/6 |
+| C correct | 9/12 | 12/12 | 6/6 |
+
+The same three holdout notices fail. A first version counted the end of an account number printed before the balance
+as a second amount and sent five notices to the card path; the re-run caught it, so this holdout has now been seen twice
+and only new, real notices can judge the feature again. `edge` was re-run after the last change ("다음 출금 예정일");
+`dev` and `holdout` hold no such line, so their records predate it.
+
 ## Reproduce
 
 ```bash
 P=internal/extraction-probe
 python3 $P/withdrawal/gen_withdrawal.py $W
-mkdir -p $W/src && git archive main SnapLedger/Services | tar -x -C $W/src && $P/build.sh $W/src $W/current
-$P/withdrawal/run.sh $W/current/probe $W/holdout $W/holdout-main.jsonl
-python3 $P/withdrawal/score_withdrawal.py $W/holdout $W/holdout-main.jsonl --detail
+$P/build.sh . $W/current
+$P/withdrawal/run.sh $W/current/probe $W/holdout $W/holdout.jsonl
+python3 $P/withdrawal/score_withdrawal.py $W/holdout $W/holdout.jsonl --detail
 ```
 
-For the prototype, copy the Swift file into `$W/src/SnapLedger/Services/` and, in `extract(from:)` after `today`, add
-`if BankNoticeRules.isBankNotice(text) { return try await extractBankNotice(from: text, today: today) }`.
+For the main and prototype columns, use the probe as committed in 5d8751b, whose README gives the steps.
 Notices print fixed December 2026 dates, so later runs may step the year. The committed records re-score without the model.

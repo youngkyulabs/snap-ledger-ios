@@ -4,6 +4,14 @@ import FoundationModels
 protocol ExtractionService: Sendable {
     var isAvailable: Bool { get }
     func extract(from text: String) async throws -> PaymentExtraction
+    /// Extracts from text that was shared or passed in as text, not read off a screen.
+    func extractSharedText(_ text: String) async throws -> PaymentExtraction
+}
+
+extension ExtractionService {
+    func extractSharedText(_ text: String) async throws -> PaymentExtraction {
+        try await extract(from: text)
+    }
 }
 
 struct FoundationModelsExtractionService: ExtractionService {
@@ -135,8 +143,11 @@ struct FoundationModelsExtractionService: ExtractionService {
             example1Category: parts.example1,
             example2Category: parts.example2
         )
-        let base = core + "\n\n" + examples
-        let trimmedGuide = customGuide.trimmingCharacters(in: .whitespacesAndNewlines)
+        return appendingCustomGuide(customGuide, to: core + "\n\n" + examples)
+    }
+
+    static func appendingCustomGuide(_ guide: String, to base: String) -> String {
+        let trimmedGuide = guide.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedGuide.isEmpty else { return base }
         return base + """
 

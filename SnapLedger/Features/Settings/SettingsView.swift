@@ -114,12 +114,12 @@ struct SettingsView: View {
             NavigationLink {
                 AutomationGuideView()
             } label: {
-                Label("카드 알림으로 자동 추가", systemImage: "bell.badge")
+                Label("알림으로 자동 추가", systemImage: "bell.badge")
             }
         } header: {
             Text("자동 추가")
         } footer: {
-            Text("단축어 자동화로 카드 앱 알림을 검토 목록에 넣어요.")
+            Text("단축어 자동화로 카드·은행 앱 알림을 검토 목록에 넣어요.")
         }
     }
 
