@@ -31,6 +31,7 @@ struct BankNoticeRulesTests {
         // A shop confirming a bank transfer is a purchase.
         "무통장입금이 확인되었습니다\n결제금액 35,000원",
         "[하늘상점] 입금 확인 완료\n주문금액 35,000원",
+        "[하늘상점] 입금이 확인되었습니다\n결제금액 35,000원",
     ])
     func otherTextKeepsTheCardPath(text: String) {
         #expect(!BankNoticeRules.isBankNotice(text))
@@ -40,6 +41,17 @@ struct BankNoticeRulesTests {
         // The bank path reads one payment, so the others would be lost.
         let text = "출금 33,000원\n한국전력공사\n잔액 640,000원\n출금 17,000원\n넷플릭스\n잔액 623,000원"
         #expect(!BankNoticeRules.isBankNotice(text))
+    }
+
+    @Test func twoNoticesOfTheSameAmountKeepTheCardPath() {
+        let text = "12/22 출금 17,000원\n넷플릭스\n잔액 640,000원\n12/24 출금 17,000원\n멜론\n잔액 623,000원"
+        #expect(!BankNoticeRules.isBankNotice(text))
+    }
+
+    @Test func amountOfTheNextDebitIsNotASecondNotice() {
+        let text = "보험료 52,000원 출금\n삼성화재\n다음 달 출금 예정 금액 53,000원"
+        #expect(BankNoticeRules.isBankNotice(text))
+        #expect(BankNoticeRules.movedAmount(in: text) == 52_000)
     }
 
     @Test func longTextKeepsTheCardPath() {
@@ -78,6 +90,10 @@ struct BankNoticeRulesTests {
         "자동이체 안내\n통신요금 69,800원이 출금되지 않았어요.",
         "잔액 부족으로 자동이체를 처리하지 못했어요\n멜론정기결제 14,900원",
         "하나은행\n출금취소 17,000원\n넷플릭스",
+        "넷플릭스 17,000원 출금이 취소되었습니다.",
+        "자동이체 안내\n다음 주 보험료 52,000원이 출금될 예정이에요.",
+        "출금 300,000원\n입출금통장(1234) → 비상금통장(5678)",
+        "100,000원을 옮겼어요\n세이프박스 → 내 입출금통장(1234)",
     ])
     func noticesWithoutSpendingAreDropped(text: String) {
         #expect(BankNoticeRules.holdsNoSpending(text))
@@ -92,9 +108,34 @@ struct BankNoticeRulesTests {
         "내 계좌(1234) → 김영희\n50,000원 이체",
         "케이뱅크\n체크카드결제 4,500원 출금\n스타벅스",
         "카카오뱅크\n비상금대출이자 12,300원 출금",
+        // Savings that the money leaves from.
+        "50,000원을 보냈어요\n내 비상금 통장 → 김영희",
+        "출금 33,000원\n세이프박스 → 한국전력공사\n잔액 640,000원",
+        "비상금 통장에서 50,000원을 보냈어요\n김영희",
+        "출금 50,000원\n김영희 | 비상금통장(1234)",
+        // "예정", "부족" and "적금" inside other words or about something else.
+        "출금 39,900원\n코웨이렌탈\n다음 출금 예정: 1/24",
+        "보험료 52,000원 출금\n삼성화재\n다음 달 출금 예정 금액 52,000원",
+        "계좌이체 결제완료 35,000원\n무신사\n12/28 도착 예정",
+        "출금 12,000원\n마포구 부족발\n잔액 5,000원",
+        "케이뱅크\n카드 결제 4,500원 출금\n스타벅스\n누적금액 210,000원",
+        // A card payment at a shop is not a card bill.
+        "[KB]12/24 12:10\n498125****8895\n스타벅스\n카드결제출금4,500\n잔액 442,200",
     ])
     func spendingIsKept(text: String) {
         #expect(!BankNoticeRules.holdsNoSpending(text))
+    }
+
+    // MARK: - Source account
+
+    @Test(arguments: [
+        ("50,000원을 보냈어요\n내 비상금 통장 → 김영희", "50,000원을 보냈어요\n→ 김영희"),
+        ("출금 50,000원\n김영희 | 비상금통장(1234)", "출금 50,000원\n김영희 | "),
+        // Savings the money goes to, and an everyday account, stay.
+        ("출금 300,000원\n입출금통장(1234) → 비상금통장", "출금 300,000원\n입출금통장(1234) → 비상금통장"),
+    ])
+    func onlyASavingsSourceIsRemoved(text: String, expected: String) {
+        #expect(BankNoticeRules.withoutSourceAccount(text) == expected)
     }
 
     // MARK: - Next due date
@@ -102,6 +143,9 @@ struct BankNoticeRulesTests {
     @Test(arguments: [
         ("출금 39,900원\n코웨이렌탈\n다음 출금 예정일 1/24", "출금 39,900원\n코웨이렌탈\n"),
         ("출금 39,900원\n다음 예정일: 1월 24일\n코웨이렌탈", "출금 39,900원\n\n코웨이렌탈"),
+        ("출금 39,900원\n코웨이렌탈\n다음 출금 예정: 1/24", "출금 39,900원\n코웨이렌탈\n"),
+        // The debit the notice is about is itself ahead.
+        ("다음 주 보험료 52,000원이 출금될 예정이에요.", "다음 주 보험료 52,000원이 출금될 예정이에요."),
         // Without "다음" the date is this debit's own, still ahead.
         ("보험료 52,000원 출금 예정일 1/24", "보험료 52,000원 출금 예정일 1/24"),
     ])
@@ -124,6 +168,9 @@ struct BankNoticeRulesTests {
         ("[IBK기업]\n2026/12/20 09:00\n출금 120,000원", "2026-12-20"),
         ("2025.12.24 07:30\n출금 75,900원", "2025-12-24"),
         ("14,900원 출금\n12월 24일 10:00", "2026-12-24"),
+        ("2026-12-20 14:00\n출금 33,000원", "2026-12-20"),
+        ("2025년 12월 20일\n출금 33,000원", "2025-12-20"),
+        ("12/24 출금 312,000원\n대출원리금 3/12회차", "2026-12-24"),
         ("12/24 출금 39,900원\n다음 출금 예정일: 1월 24일", "2026-12-24"),
         ("주택담보대출이자 498,120원이 12/24 출금되었습니다.", "2026-12-24"),
     ])
@@ -140,7 +187,9 @@ struct BankNoticeRulesTests {
     @Test(arguments: [
         "출금 89,000원\n삼성화재보험",
         "대출이자 312,450원 출금\n금리 4.5%",
+        "대출원리금 3/12회차\n312,000원 출금",
         "12/24 출금 39,900원\n12/25 정산",
+        "계좌이체 결제완료 35,000원\n무신사\n12/28 도착 예정",
         "출금 39,900원\n코웨이렌탈\n다음 출금 예정일 1/24",
     ])
     func missingOrUnclearDateStaysEmpty(text: String) throws {

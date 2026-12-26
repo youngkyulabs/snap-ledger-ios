@@ -34,6 +34,12 @@ struct ExtractionServiceBankNoticeTests {
         ])
     }
 
+    @Test(arguments: [("대출이자", ""), ("영어나학원", ""), ("영어나라 학원", "영어나라 학원"), ("김영희 월세", "김영희 월세")])
+    func payeeMissingFromTheNoticeIsLeftEmpty(payee: String, expected: String) {
+        let text = "출금 50,000원\n영어나라학원\n김영희 (월세)"
+        #expect(FoundationModelsExtractionService.printedPayee(payee, in: text) == expected)
+    }
+
     @Test(arguments: [BankNoticeKind.deposit, .cardBill, .ownMoney, .notMoved])
     func otherKindsBecomeNothing(kind: BankNoticeKind) {
         #expect(extraction(kind: kind).transactions.isEmpty)

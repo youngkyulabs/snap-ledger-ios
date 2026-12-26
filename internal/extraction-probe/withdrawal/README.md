@@ -62,8 +62,12 @@ account, a fraud warning or a check card no longer drops a payment.
 
 The same three holdout notices fail. A first version counted the end of an account number printed before the balance
 as a second amount and sent five notices to the card path; the re-run caught it, so this holdout has now been seen twice
-and only new, real notices can judge the feature again. `edge` was re-run after the last change ("다음 출금 예정일");
-`dev` and `holdout` hold no such line, so their records predate it.
+and only new, real notices can judge the feature again.
+
+A code review then found spending that the word rules dropped or misdated: savings accounts as the source, "다음 출금
+예정:", "도착 예정", "누적금액", "카드결제출금", one amount in two notices, "2026-12-20" and "3/12회차". Those wordings are now
+unit tests. All three sets were re-run on the fixed code with the same scores, and the records are from that run. A payee
+the notice does not print is now left empty, so "영어나라학원" comes back as the bank's name instead of "영어나학원".
 
 ## Reproduce
 

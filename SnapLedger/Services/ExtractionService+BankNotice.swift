@@ -53,15 +53,23 @@ extension FoundationModelsExtractionService {
         return appendingCustomGuide(customGuide, to: base)
     }
 
+    /// The payee, or empty when the notice does not print it: the model can answer the prompt's own example.
+    static func printedPayee(_ payee: String, in text: String) -> String {
+        ExtractionRules.isMadeUpItemName(payee, sourceText: text) ? "" : payee
+    }
+
     /// Bank notices get their own prompt; other text goes the same way as text read off a screen.
     func extractSharedText(_ text: String) async throws -> PaymentExtraction {
         guard BankNoticeRules.isBankNotice(text) else { return try await extract(from: text) }
         if BankNoticeRules.holdsNoSpending(text) { return PaymentExtraction(transactions: []) }
         let instructions = Self.bankNoticeInstructions(customGuide: customGuide, categories: categories)
+        // The model reads a savings account the money left from as savings, or as the payee.
+        let source = BankNoticeRules.withoutSourceAccount(BankNoticeRules.withoutNextDueDate(text))
         var notice = try await LanguageModelSession(instructions: instructions)
-            .respond(to: BankNoticeRules.withoutNextDueDate(text), generating: BankNotice.self).content
+            .respond(to: source, generating: BankNotice.self).content
         // The model sometimes answers a fee or a balance.
         notice.amount = BankNoticeRules.movedAmount(in: text) ?? notice.amount
+        notice.payee = Self.printedPayee(notice.payee, in: text)
         return notice.extraction(date: BankNoticeRules.date(in: text, today: .now))
     }
 }
