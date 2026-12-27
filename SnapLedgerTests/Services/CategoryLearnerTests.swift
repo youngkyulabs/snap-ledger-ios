@@ -102,4 +102,20 @@ struct CategoryLearnerTests {
         try CategoryLearner().learn(merchant: "스타벅스", category: "카페", in: context)
         // Reaching here without crashing indicates success.
     }
+
+    @Test(arguments: [".", "★", "  ", ""])
+    func aNameWithoutLettersIsNeverLearned(merchant: String) throws {
+        let ctx = try makeContext()
+        try CategoryLearner().learn(merchant: merchant, category: "의료", in: ctx)
+        #expect(try ctx.fetchCount(FetchDescriptor<MerchantCategory>()) == 0)
+    }
+
+    /// Versions up to 1.6 could store a row with an empty key.
+    @Test(arguments: ["", "★"])
+    func aStoredEmptyKeyMatchesNothing(merchant: String) throws {
+        let ctx = try makeContext()
+        ctx.insert(MerchantCategory(merchantNormalized: "", category: "의료"))
+        try ctx.save()
+        #expect(try CategoryLearner().category(for: merchant, in: ctx) == nil)
+    }
 }

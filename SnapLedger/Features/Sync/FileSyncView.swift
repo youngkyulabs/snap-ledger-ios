@@ -48,7 +48,7 @@ struct FileSyncView: View {
                 .ignoresSafeArea()
         }
         .messageAlert("내보내기", message: $resultMessage)
-        .messageAlert("폴더 변경 실패", message: $folderError)
+        .messageAlert("저장 폴더", message: $folderError)
         .confirmationDialog(
             "기록이 없는 달의 파일 \(staleCount)개",
             isPresented: $confirmingPrune,
@@ -93,15 +93,9 @@ struct FileSyncView: View {
 
     private func handlePickedFolder(_ url: URL) {
         guard let settings = settingsList.first else { return }
-        do {
-            try FolderBookmarkHelper.apply(url: url, to: settings, context: modelContext)
-            folderError = nil
-            folderReachable = true
-            // Backfill existing data to newly selected folder.
-            try? SyncCoordinator().exportAll(in: modelContext, pruneStale: false)
-        } catch {
-            folderError = "폴더를 등록하지 못했어요: \(error.localizedDescription)"
-        }
+        let sync = SyncCoordinator()
+        folderError = sync.changeFolder(to: url, settings: settings, in: modelContext)
+        folderReachable = sync.isFolderReachable(in: modelContext) ?? false
     }
 
     private func startExportAll() {

@@ -111,4 +111,46 @@ struct PendingProcessorCategoryTests {
 
         #expect(entries.map(\.category) == ["식비", "생활"])
     }
+
+    private func entries(for transaction: EnrichedTransaction, in ctx: ModelContext) throws -> [ParsedEntry] {
+        PendingProcessor(
+            inboxURL: try makeInbox(),
+            ocrService: StubOCRService(),
+            extractionService: StubExtractionService(result: PaymentExtraction(transactions: [])),
+            categoryLearner: CategoryLearner()
+        ).makeEntries(from: [transaction], sourceFilename: "r.jpg", in: ctx)
+    }
+
+    /// The model often leaves the merchant to the text's candidates, so the filled-in name must be looked up.
+    @Test(arguments: [("카페", "카페"), ("편의점", "기타")])
+    func aFilledInMerchantUsesItsLearnedCategoryWhenItIsAPreset(learned: String, expected: String) throws {
+        let ctx = ModelContext(try makeContainer())
+        try CategoryLearner().learn(merchant: "스타벅스", category: learned, in: ctx)
+        let transaction = EnrichedTransaction(
+            base: PaymentTransaction(date: "2026-05-17", amount: 5000, merchant: "", category: "기타", items: []),
+            merchantCandidates: ["스타벅스"], amountCandidates: [5000]
+        )
+
+        let entry = try #require(try entries(for: transaction, in: ctx).first)
+
+        #expect(entry.merchant == "스타벅스")
+        #expect(entry.category == expected)
+    }
+
+    @Test func itemsOfAnUnreadMerchantKeepTheModelsCategory() throws {
+        let ctx = ModelContext(try makeContainer())
+        try CategoryLearner().learn(merchant: "이마트", category: "생활", in: ctx)
+        let transaction = EnrichedTransaction(
+            base: PaymentTransaction(
+                date: "2026-05-17", amount: 5000, merchant: "", category: "기타",
+                items: [PaymentLineItem(name: "우유", amount: 3000), PaymentLineItem(name: "세제", amount: 2000)]
+            ),
+            merchantCandidates: ["이마트"], amountCandidates: []
+        )
+
+        let made = try entries(for: transaction, in: ctx)
+
+        #expect(made.map(\.merchant) == [" - 우유", " - 세제"])
+        #expect(made.map(\.category) == ["기타", "기타"])
+    }
 }

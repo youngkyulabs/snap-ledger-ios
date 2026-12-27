@@ -17,16 +17,8 @@ struct StatisticsSections: View {
     /// Trend filter selection; nil displays every category combined.
     @State private var trendCategory: String?
 
-    private var months: [StatisticsAggregation.MonthlyStats] {
-        StatisticsAggregation.aggregate(entries: entries)
-    }
-
     private var categoryPresets: [String] {
         settingsList.first?.categoryPresets ?? AppSettings.defaultPresets
-    }
-
-    private var selectedMonth: StatisticsAggregation.MonthlyStats? {
-        months.first { $0.id.monthKey == month }
     }
 
     /// Newest month of the trend window; follows the selected month rather than today.
@@ -36,43 +28,21 @@ struct StatisticsSections: View {
         )
     }
 
-    /// Whether trend section remains visible when filter yields empty rows.
-    private var overallTrendPoints: [StatisticsAggregation.TrendPoint] {
-        StatisticsAggregation.trend(months: months, referenceDate: trendAnchorDate)
-    }
-
-    private var trendPoints: [StatisticsAggregation.TrendPoint] {
-        StatisticsAggregation.trend(months: months, referenceDate: trendAnchorDate, category: trendCategory)
-    }
-
-    // Chart retains 6-month window; list trims leading zero months.
-    private var chartPoints: [StatisticsAggregation.TrendPoint] {
-        StatisticsAggregation.trend(
-            months: months,
-            referenceDate: trendAnchorDate,
-            trimLeadingZeros: false,
-            category: trendCategory
-        )
-    }
-
-    private var trendCategoryOptions: [String] {
-        StatisticsAggregation.trendCategories(
-            in: StatisticsAggregation.categoryTrend(months: months, referenceDate: trendAnchorDate)
-        )
-    }
-
     var body: some View {
+        // Aggregate once per render.
+        let months = StatisticsAggregation.aggregate(entries: entries)
         Group {
-            donutSection
-            if !overallTrendPoints.isEmpty {
-                trendSection
+            donutSection(months.first { $0.id.monthKey == month })
+            // Judged without the category filter, so a filter with no rows keeps the section.
+            if !StatisticsAggregation.trend(months: months, referenceDate: trendAnchorDate).isEmpty {
+                trendSection(months)
             }
         }
     }
 
-    private var donutSection: some View {
+    private func donutSection(_ stats: StatisticsAggregation.MonthlyStats?) -> some View {
         Section {
-            if let stats = selectedMonth, !stats.slices.isEmpty {
+            if let stats, !stats.slices.isEmpty {
                 Button(action: openCategoryTotals) {
                     CategoryDonutChart(slices: stats.slices, total: stats.total, presets: categoryPresets)
                         .frame(height: 240)
@@ -91,17 +61,27 @@ struct StatisticsSections: View {
         } header: {
             Text("카테고리 비중").textCase(nil)
         } footer: {
-            if let stats = selectedMonth, !stats.slices.isEmpty {
+            if let stats, !stats.slices.isEmpty {
                 Text("누르면 카테고리별 합계를 볼 수 있어요.")
             }
         }
     }
 
-    private var trendSection: some View {
-        Section {
+    private func trendSection(_ months: [StatisticsAggregation.MonthlyStats]) -> some View {
+        let categories = StatisticsAggregation.trendCategories(
+            in: StatisticsAggregation.categoryTrend(months: months, referenceDate: trendAnchorDate)
+        )
+        // The chart keeps the whole 6-month window; the list drops leading zero months.
+        let chartPoints = StatisticsAggregation.trend(
+            months: months, referenceDate: trendAnchorDate, trimLeadingZeros: false, category: trendCategory
+        )
+        let points = StatisticsAggregation.trend(
+            months: months, referenceDate: trendAnchorDate, category: trendCategory
+        )
+        return Section {
             Picker("카테고리", selection: $trendCategory) {
                 Text("전체").tag(String?.none)
-                ForEach(trendCategoryOptions, id: \.self) { category in
+                ForEach(categories, id: \.self) { category in
                     Text(category).tag(String?.some(category))
                 }
             }
@@ -111,11 +91,11 @@ struct StatisticsSections: View {
                 .frame(height: 200)
                 .padding(.vertical, 8)
 
-            if trendPoints.isEmpty {
+            if points.isEmpty {
                 Text("이 기간에 이 카테고리 기록이 없어요.")
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(trendPoints.reversed()) { point in
+                ForEach(points.reversed()) { point in
                     TrendRow(point: point)
                 }
             }

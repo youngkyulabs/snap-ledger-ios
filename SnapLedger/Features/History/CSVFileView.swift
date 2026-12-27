@@ -115,12 +115,16 @@ struct CSVFileView: View {
                     let isSelected = selectedRowIndices.contains(rowIdx)
                     GridRow {
                         if isSelecting {
-                            Image(systemName: isSelected
-                                ? "checkmark.circle.fill"
-                                : "circle")
-                                .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                                .accessibilityLabel(isSelected ? "선택됨" : "선택되지 않음")
-                                .onTapGesture { toggleSelection(rowIdx) }
+                            Button {
+                                toggleSelection(rowIdx)
+                            } label: {
+                                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Self.rowLabel(row, header: header))
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
                         ForEach(header.indices, id: \.self) { col in
                             let value = col < row.count ? row[col] : ""
@@ -152,6 +156,15 @@ struct CSVFileView: View {
         }
     }
 
+    /// Reads a row aloud as its filled-in values, so each selection button names what it selects.
+    static func rowLabel(_ row: [String], header: [String]) -> String {
+        let values = row.indices.compactMap { col -> String? in
+            guard !row[col].isEmpty else { return nil }
+            return isAmountColumn(col: col, header: header) ? "\(formatAmount(row[col]))원" : row[col]
+        }
+        return values.isEmpty ? "빈 행" : values.joined(separator: ", ")
+    }
+
     private func toggleSelection(_ rowIdx: Int) {
         if selectedRowIndices.contains(rowIdx) {
             selectedRowIndices.remove(rowIdx)
@@ -179,8 +192,8 @@ struct CSVFileView: View {
 
     @ViewBuilder
     private func cellText(_ value: String, col: Int, header: [String]) -> some View {
-        if isAmountColumn(col: col, header: header) {
-            Text(formatAmount(value))
+        if Self.isAmountColumn(col: col, header: header) {
+            Text(Self.formatAmount(value))
                 .font(.callout.monospacedDigit())
         } else {
             Text(value)
@@ -189,14 +202,14 @@ struct CSVFileView: View {
     }
 
     private func alignment(col: Int, header: [String]) -> HorizontalAlignment {
-        isAmountColumn(col: col, header: header) ? .trailing : .leading
+        Self.isAmountColumn(col: col, header: header) ? .trailing : .leading
     }
 
-    private func isAmountColumn(col: Int, header: [String]) -> Bool {
+    private static func isAmountColumn(col: Int, header: [String]) -> Bool {
         col < header.count && header[col] == "금액"
     }
 
-    private func formatAmount(_ raw: String) -> String {
+    private static func formatAmount(_ raw: String) -> String {
         if let n = Int(raw) {
             return n.formatted(.number)
         }

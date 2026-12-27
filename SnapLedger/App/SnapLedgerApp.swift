@@ -99,15 +99,15 @@ private extension SnapLedgerApp {
             "cloud",
             schema: Schema(AppSchema.cloudModels),
             groupContainer: .identifier(AppGroup.identifier),
-            cloudKitDatabase: .private("iCloud.com.youngkyu.snapledger")
+            cloudKitDatabase: .private(ICloudAccount.containerID)
         )
 
         // Primary attempt: initialize container with CloudKit sync.
-        if let container = try? ModelContainer(
-            for: Schema(AppSchema.models),
-            configurations: local, cloud
-        ) {
-            return container
+        do {
+            return try ModelContainer(for: Schema(AppSchema.models), configurations: local, cloud)
+        } catch {
+            // Public, since interpolated strings are redacted by default and this is the only trace of the cause.
+            logger.error("CloudKit container failed, retrying local-only: \(String(describing: error), privacy: .public)")
         }
 
         // Fallback attempt: initialize container as local-only store.

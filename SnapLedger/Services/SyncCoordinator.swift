@@ -19,6 +19,22 @@ struct SyncCoordinator {
         return BookmarkStore.isReachableDirectory(url)
     }
 
+    /// Registers the folder and backfills every month into it. Returns the message to show when either step fails.
+    func changeFolder(to url: URL, settings: AppSettings, in context: ModelContext) -> String? {
+        do {
+            try FolderBookmarkHelper.apply(url: url, to: settings, context: context)
+        } catch {
+            return "폴더를 등록하지 못했어요: \(error.localizedDescription)"
+        }
+        do {
+            try exportAll(in: context, pruneStale: false)
+        } catch {
+            return "폴더는 등록했지만 기존 기록을 모두 내보내지 못했어요. "
+                + "설정 → 저장 폴더에서 ‘전체 내보내기’를 다시 해 주세요.\n\(error.localizedDescription)"
+        }
+        return nil
+    }
+
     // MARK: - Export (App -> Files, One-way)
 
     /// Backfills all months to CSV files in the storage folder; `pruneStale` then deletes the `staleExports` files.

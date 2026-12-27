@@ -21,6 +21,8 @@ struct CategoryLearner: Sendable {
     func category(for merchant: String, in context: ModelContext) throws -> String? {
         guard Self.hasMerchantStore(context) else { return nil }
         let normalized = Self.normalize(merchant)
+        // A name of only symbols has no key, and would match every unread merchant.
+        guard !normalized.isEmpty else { return nil }
         let descriptor = FetchDescriptor<MerchantCategory>(
             predicate: #Predicate { $0.merchantNormalized == normalized }
         )
@@ -32,6 +34,7 @@ struct CategoryLearner: Sendable {
     func learn(merchant: String, category: String, in context: ModelContext) throws {
         guard Self.hasMerchantStore(context) else { return }
         let normalized = Self.normalize(merchant)
+        guard !normalized.isEmpty else { return }
         let descriptor = FetchDescriptor<MerchantCategory>(
             predicate: #Predicate { $0.merchantNormalized == normalized }
         )
