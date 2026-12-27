@@ -6,7 +6,8 @@ struct CategoryBudgetStore {
     static func resolveLimit(in budgets: [CategoryBudget], category: String, asOf month: Int) -> Int? {
         let effective = budgets
             .filter { $0.category == category && $0.effectiveFrom <= month }
-            .max { $0.effectiveFrom < $1.effectiveFrom }
+            // Devices that set one month before syncing leave a row each; the latest edit wins on every device.
+            .max { ($0.effectiveFrom, $0.updatedAt, $0.monthlyLimit) < ($1.effectiveFrom, $1.updatedAt, $1.monthlyLimit) }
         guard let limit = effective?.monthlyLimit, limit > 0 else { return nil }
         return limit
     }
@@ -33,11 +34,15 @@ struct CategoryBudgetStore {
         let descriptor = FetchDescriptor<CategoryBudget>(
             predicate: #Predicate { $0.category == category && $0.effectiveFrom == month }
         )
-        if let existing = try context.fetch(descriptor).first {
-            existing.monthlyLimit = limit
-            existing.updatedAt = .now
-        } else {
+        let copies = try context.fetch(descriptor)
+        if copies.isEmpty {
             context.insert(CategoryBudget(category: category, monthlyLimit: limit, effectiveFrom: month))
+        }
+        // Every copy is written, not deleted: two devices could each delete the other's and leave none.
+        let now = Date.now
+        for copy in copies {
+            copy.monthlyLimit = limit
+            copy.updatedAt = now
         }
         try context.save()
     }
