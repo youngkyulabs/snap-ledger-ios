@@ -61,4 +61,22 @@ struct CategoryBudgetCopiesTests {
         let stored = try context.fetch(FetchDescriptor<CategoryBudget>())
         #expect(CategoryBudgetStore.resolveLimit(in: stored, category: "식비", asOf: month) == nil)
     }
+
+    /// Editing November stores the carried-over limit for December, which must lose to a December limit typed elsewhere.
+    @Test func aCarriedOverRowLosesToALimitTypedOnAnotherDevice() throws {
+        let context = try makeContext([
+            CategoryBudget(category: "식비", monthlyLimit: 300_000, effectiveFrom: 202_601, updatedAt: .distantPast),
+        ])
+        let typedElsewhere = budget(500_000, editedAt: Date.now.addingTimeInterval(-300).timeIntervalSince1970)
+
+        try CategoryBudgetStore().setLimitForSingleMonth(200_000, for: "식비", month: 202_611, in: context)
+        #expect(CategoryBudgetStore.resolveLimit(
+            in: try context.fetch(FetchDescriptor<CategoryBudget>()), category: "식비", asOf: month
+        ) == 300_000)
+
+        context.insert(typedElsewhere)
+        let synced = try context.fetch(FetchDescriptor<CategoryBudget>())
+        #expect(CategoryBudgetStore.resolveLimit(in: synced, category: "식비", asOf: month) == 500_000)
+        #expect(CategoryBudgetStore.resolveLimit(in: synced, category: "식비", asOf: 202_611) == 200_000)
+    }
 }

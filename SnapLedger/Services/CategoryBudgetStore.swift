@@ -62,7 +62,12 @@ struct CategoryBudgetStore {
 
         // Create boundary record for next month if needed to preserve carryover.
         if !hasExplicitNext && limit != carry {
-            try setLimit(carry, for: category, effectiveFrom: nextMonth, in: context)
+            // Dated 1970, so a limit typed for that month on another device wins over this copy of the old one.
+            context.insert(CategoryBudget(
+                category: category, monthlyLimit: carry, effectiveFrom: nextMonth,
+                updatedAt: Date(timeIntervalSince1970: 0)
+            ))
+            try context.save()
         }
     }
 
