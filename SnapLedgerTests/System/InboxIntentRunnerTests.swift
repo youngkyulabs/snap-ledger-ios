@@ -215,4 +215,37 @@ struct InboxIntentRunnerTests {
         #expect(outcome == .queued)
         #expect(try rows(in: container).map(\.state) == [.queued])
     }
+
+    @Test func badgeAndReminderUpdateSeesTheNewEntry() async throws {
+        let container = try makeContainer()
+        var runner = makeRunner(
+            container: container, inbox: try makeInbox(), extraction: EchoExtractionService(probe: OverlapProbe())
+        )
+        var counts: [Int] = []
+        runner.updateReminders = { counts.append((try? ReviewQueue.count(in: $0)) ?? -1) }
+
+        _ = try await runner.run(writing: Data("가게 승인".utf8), fileExtension: "txt")
+
+        #expect(counts.last == 1)
+    }
+
+    @Test func badgeAndReminderUpdateAgainWhenTheFileFinishesPastTheDeadline() async throws {
+        let container = try makeContainer()
+        let gate = OCRGate()
+        var runner = makeRunner(
+            container: container,
+            inbox: try makeInbox(),
+            extraction: GatedExtractionService(gate: gate),
+            deadline: .milliseconds(100)
+        )
+        var counts: [Int] = []
+        runner.updateReminders = { counts.append((try? ReviewQueue.count(in: $0)) ?? -1) }
+
+        let outcome = try await runner.run(writing: Data("가게 승인".utf8), fileExtension: "txt")
+        #expect(outcome == .queued)
+        #expect(counts == [0])
+
+        await gate.release()
+        try await waitUntil { counts == [0, 1] }
+    }
 }

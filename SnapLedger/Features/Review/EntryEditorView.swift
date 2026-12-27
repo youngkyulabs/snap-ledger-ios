@@ -222,15 +222,6 @@ private extension EntryEditorView {
         ReviewDateCheck.status(for: entry.date, now: entry.createdAt)
     }
 
-    /// Accessibility label for date warning icon.
-    var dateWarningLabel: String? {
-        switch dateStatus {
-        case .tooOld: return "날짜가 예상보다 오래됐어요 — 확인해 주세요."
-        case .future: return "날짜가 미래로 되어 있어요 — 확인해 주세요."
-        case .today, .yesterday: return nil
-        }
-    }
-
     /// Date picker row view.
     var dateRow: some View {
         HStack {
@@ -238,10 +229,10 @@ private extension EntryEditorView {
             Text("날짜")
                 .accessibilityHidden(true)
             Spacer()
-            if let dateWarningLabel {
+            if let warning = dateStatus.warningMessage {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
-                    .accessibilityLabel(dateWarningLabel)
+                    .accessibilityLabel(warning)
             }
             DatePicker("날짜", selection: $entry.date, displayedComponents: .date)
                 .labelsHidden()

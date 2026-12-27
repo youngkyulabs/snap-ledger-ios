@@ -32,13 +32,7 @@ enum BackgroundRefresh {
         let processingTask = Task { @MainActor in
             let context = ModelContext(modelContainer)
             await PendingProcessor.make(in: context).drain(in: context)
-
-            let pendingCount = ((try? context.fetch(FetchDescriptor<ParsedEntry>())) ?? [])
-                .filter { $0.status == .pending }
-                .count
-            await NotificationScheduler().syncIconBadge(count: pendingCount)
-            // Refresh reminder notifications.
-            await ReminderRefresher.refresh(in: context)
+            await ReminderRefresher.refreshWithBadge(in: context)
         }
 
         task.expirationHandler = {

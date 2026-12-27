@@ -19,6 +19,8 @@ final class PendingImage {
     var foundNoPayment: Bool = false
     /// Set for intent text: when no payment is found, the row and its file are removed instead of failing.
     var discardsWhenNothingFound: Bool = false
+    /// Set once a failed extraction was tried again without the user asking.
+    var autoRetried: Bool = false
 
     init(
         id: UUID = UUID(),

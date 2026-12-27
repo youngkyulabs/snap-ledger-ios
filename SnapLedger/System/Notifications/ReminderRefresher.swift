@@ -11,13 +11,20 @@ enum ReminderRefresher {
             scheduler.clear()
             return
         }
-        let pendingCount = ((try? context.fetch(FetchDescriptor<ParsedEntry>())) ?? [])
-            .filter { $0.status == .pending }
-            .count
+        // A failed read keeps the scheduled reminder.
+        guard let pendingCount = try? ReviewQueue.count(in: context) else { return }
         await scheduler.refresh(
             hour: settings.reminderHour,
             minute: settings.reminderMinute,
             pendingCount: pendingCount
         )
+    }
+
+    /// Also updates the app icon badge, for work done while no screen is up to do it.
+    static func refreshWithBadge(in context: ModelContext) async {
+        if let count = try? ReviewQueue.count(in: context) {
+            await NotificationScheduler().syncIconBadge(count: count)
+        }
+        await refresh(in: context)
     }
 }

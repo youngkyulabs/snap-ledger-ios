@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var allParsedEntries: [ParsedEntry]
+    @Query private var allPendingItems: [PendingImage]
     @Query private var allSettings: [AppSettings]
     @State private var selectedTab: AppTab = .review
     @State private var settingsPath: [SettingsRoute] = []
@@ -13,7 +14,7 @@ struct ContentView: View {
     @State private var budgetResetNonce = 0
 
     private var pendingReviewCount: Int {
-        allParsedEntries.filter { $0.status == .pending }.count
+        ReviewQueue.count(entries: allParsedEntries, items: allPendingItems)
     }
 
     /// Handles tab selection and updates the reset nonce on re-selection.
