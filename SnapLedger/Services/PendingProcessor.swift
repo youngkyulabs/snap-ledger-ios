@@ -287,13 +287,13 @@ struct PendingProcessor {
                 presets: presets
             )
         }
-        let categoryForRow = category(learnedFor: txn.merchant, otherwise: trimmedExtractionCategory)
+        // Items keep the model's merchant, since it becomes part of each entry's name.
+        let merchant = txn.items.isEmpty
+            ? CandidateAutoFill.merchant(current: txn.merchant, candidates: enriched.merchantCandidates)
+            : txn.merchant
+        let categoryForRow = category(learnedFor: merchant, otherwise: trimmedExtractionCategory)
 
         if txn.items.isEmpty {
-            // Auto-fill empty fields from candidates
-            let filledMerchant = CandidateAutoFill.merchant(
-                current: txn.merchant, candidates: enriched.merchantCandidates
-            )
             let filledAmount = CandidateAutoFill.amount(
                 current: txn.amount, candidates: enriched.amountCandidates
             )
@@ -301,7 +301,7 @@ struct PendingProcessor {
                 ParsedEntry(
                     date: parsedDate,
                     amount: filledAmount,
-                    merchant: filledMerchant,
+                    merchant: merchant,
                     category: categoryForRow,
                     sourceImagePath: sourceFilename,
                     merchantCandidates: enriched.merchantCandidates,
@@ -310,12 +310,12 @@ struct PendingProcessor {
             ]
         }
         return txn.items.map { item in
-            let merchant = "\(txn.merchant) - \(item.name)"
+            let itemMerchant = "\(merchant) - \(item.name)"
             return ParsedEntry(
                 date: parsedDate,
                 amount: item.amount,
-                merchant: merchant,
-                category: category(learnedFor: merchant, otherwise: categoryForRow),
+                merchant: itemMerchant,
+                category: category(learnedFor: itemMerchant, otherwise: categoryForRow),
                 sourceImagePath: sourceFilename,
                 merchantCandidates: enriched.merchantCandidates,
                 amountCandidates: enriched.amountCandidates
