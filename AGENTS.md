@@ -61,7 +61,7 @@ Folder names dictate roles. Refer to this table when deciding where code belongs
 SnapLedger/                          # Main app target (synchronized root group)
   App/                               # App entry point
     SnapLedgerApp.swift              # @main, ModelContainer (groupContainer), BGTask register
-                                     #            + prepareLocalStore: creates the AppSettings row (views only read it) and deletes dismissed review entries at launch
+                                     #            + prepareLocalStore: creates the AppSettings row (views only read it), seeds the default categories once per install, and deletes dismissed review entries at launch
     ContentView.swift                # TabView shell (Review/History/Ledger/Settings) + scenePhase observer + onboarding gate
                                      #            + Return to current month on Ledger tab reselection (resetNonce)
     AppGroup.swift                   # group.com.youngkyu.snapledger container / inbox URL
@@ -128,8 +128,6 @@ SnapLedger/                          # Main app target (synchronized root group)
     ICloudAccount.swift              # Container id + account status; isSyncOff counts only a missing or restricted account, so a temporary state raises no false alarm
     MonthKey.swift                   # Month arithmetic on the integer key (YYYYMM) + its "2026-05" file text and "2026년 5월" label (pure)
     Int+ZeroPadded.swift             # Zero-padded digits without format strings
-    CloudStoreMigration.swift        # Copies rows of the pre-CloudKit store into the cloud store (snapshot → upsert by id)
-    CloudStoreMigration+Launch.swift # Launch steps: read the unmigrated store before the container opens, then migrate each group in one save
     SampleData/                      # DEBUG: sample data for screenshots — fixtures, CSV parsing, seeder, iCloud gate, launch argument
     CategoryBudgetStore.swift        # Category limit CRUD + effectiveLimit carryover calculation + applyLimitEdit (past month = that month only)
     ReconciliationDraft.swift        # Editable month state (ReconciliationDraft + item drafts carrying the stored row's id) + upsert by id
