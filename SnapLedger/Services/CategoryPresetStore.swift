@@ -23,6 +23,18 @@ struct CategoryPresetStore {
         return presets.map(\.name).filter { seen.insert($0).inserted }
     }
 
+    /// Creates the default presets once per install, so presets the user deleted later do not come back.
+    func seedDefaultsIfNeeded(_ settings: AppSettings, in context: ModelContext) throws {
+        guard !settings.hasMigratedToCloudStore else { return }
+        if try context.fetchCount(FetchDescriptor<CategoryPreset>()) == 0 {
+            for (index, name) in AppSettings.defaultPresets.enumerated() {
+                context.insert(CategoryPreset(name: name, sortOrder: index))
+            }
+        }
+        settings.hasMigratedToCloudStore = true
+        try context.save()
+    }
+
     /// Appends a new category preset.
     func add(_ name: String, in cloud: ModelContext) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -66,7 +78,7 @@ struct CategoryPresetStore {
     /// Syncs local AppSettings cache with the latest presets; a failed read leaves the cache untouched.
     func refreshCache(cloud: ModelContext, local: ModelContext) {
         do {
-            // Until presets migrate, the cloud list is not authoritative and the cache still seeds the migration.
+            // Until the defaults are seeded, an empty list does not mean the user has no categories.
             guard let settings = try local.fetch(FetchDescriptor<AppSettings>()).first,
                   settings.hasMigratedToCloudStore else { return }
             settings.categoryPresets = try currentNames(in: cloud)

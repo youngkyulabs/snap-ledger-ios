@@ -11,14 +11,8 @@ final class AppSettings {
     var categoryPresets: [String]
     var customExtractionGuide: String = ""
     var hasCompletedOnboarding: Bool = false
-    /// Whether budgets and category presets have migrated to CloudKit.
+    /// Whether the default category presets were created. Named after the CloudKit migration that first set it.
     var hasMigratedToCloudStore: Bool = false
-    /// Whether saved entries have migrated to CloudKit.
-    var hasMigratedEntriesToCloudStore: Bool = false
-    /// Whether reconciliation records have migrated to CloudKit.
-    var hasMigratedReconciliationToCloudStore: Bool = false
-    /// Whether merchant category mappings have migrated to CloudKit.
-    var hasMigratedMerchantsToCloudStore: Bool = false
 
     init(
         csvFolderBookmark: Data? = nil,
@@ -28,10 +22,7 @@ final class AppSettings {
         categoryPresets: [String] = AppSettings.defaultPresets,
         customExtractionGuide: String = "",
         hasCompletedOnboarding: Bool = false,
-        hasMigratedToCloudStore: Bool = false,
-        hasMigratedEntriesToCloudStore: Bool = false,
-        hasMigratedReconciliationToCloudStore: Bool = false,
-        hasMigratedMerchantsToCloudStore: Bool = false
+        hasMigratedToCloudStore: Bool = false
     ) {
         self.csvFolderBookmark = csvFolderBookmark
         self.reminderEnabled = reminderEnabled
@@ -41,9 +32,6 @@ final class AppSettings {
         self.customExtractionGuide = customExtractionGuide
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.hasMigratedToCloudStore = hasMigratedToCloudStore
-        self.hasMigratedEntriesToCloudStore = hasMigratedEntriesToCloudStore
-        self.hasMigratedReconciliationToCloudStore = hasMigratedReconciliationToCloudStore
-        self.hasMigratedMerchantsToCloudStore = hasMigratedMerchantsToCloudStore
     }
 
     @MainActor

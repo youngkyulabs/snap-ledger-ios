@@ -16,18 +16,8 @@ struct SnapLedgerApp: App {
             return
         }
 
-        // 1) Snapshot legacy unmigrated data.
-        let legacy = CloudStoreMigration.snapshotLegacyIfNeeded()
-
-        // 2) Initialize two-store ModelContainer.
         let container = Self.makeContainer()
-
-        // 3) Migrate legacy snapshot data into new stores.
-        if let legacy {
-            CloudStoreMigration.run(legacy, in: container)
-        }
-
-        // 4) Prepare local rows before any screen reads them.
+        // Rows must be ready before any screen reads them.
         Self.prepareLocalStore(container.mainContext)
 
         modelContainer = container
@@ -65,10 +55,11 @@ private extension SnapLedgerApp {
         unsafe AppDependencyManager.shared.add(dependency: container)
     }
 
-    /// Creates the settings row on first launch and drops review entries that are already resolved.
+    /// Creates the settings row and default categories on first launch, and drops review entries that are already resolved.
     static func prepareLocalStore(_ context: ModelContext) {
         do {
-            _ = try AppSettings.fetchOrCreate(in: context)
+            let settings = try AppSettings.fetchOrCreate(in: context)
+            try CategoryPresetStore().seedDefaultsIfNeeded(settings, in: context)
             try PendingProcessor.deleteDismissedEntries(in: context)
         } catch {
             logger.error("Local store preparation failed: \(String(describing: error))")
@@ -94,7 +85,7 @@ private extension SnapLedgerApp {
             cloudKitDatabase: .none
         )
 
-        // Cloud store must stay at this App Group location in both primary and fallback, or migrated data is stranded.
+        // Cloud store must stay at this App Group location in both primary and fallback, or saved data is stranded.
         let cloud = ModelConfiguration(
             "cloud",
             schema: Schema(AppSchema.cloudModels),
@@ -111,7 +102,6 @@ private extension SnapLedgerApp {
         }
 
         // Fallback attempt: initialize container as local-only store.
-        logger.warning("CloudKit 컨테이너 초기화 실패 — 로컬 전용 폴백으로 재시도합니다.")
         let cloudFallback = ModelConfiguration(
             "cloud",
             schema: Schema(AppSchema.cloudModels),
