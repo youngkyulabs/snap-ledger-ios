@@ -22,7 +22,7 @@ mkdir -p "$app"
 # Every ExtractionService and ExtractionRules file, so new ones are picked up without editing this list.
 cp "$services"/ExtractionService*.swift "$services"/ExtractionRules*.swift "$app/"
 for name in OCRLayout PaymentText PaymentExtraction Int+ZeroPadded CandidateHeuristics CandidateAutoFill CategoryValidation \
-    OCRService ResumeOnce; do
+    OCRService ResumeOnce BankNoticeRules; do
     if [ -f "$services/$name.swift" ]; then
         cp "$services/$name.swift" "$app/"
     fi

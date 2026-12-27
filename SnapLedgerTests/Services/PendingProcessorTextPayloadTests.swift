@@ -19,6 +19,20 @@ private struct CapturingExtractionService: ExtractionService {
     }
 }
 
+/// Names the extraction path in the merchant field.
+private struct PathNamingExtractionService: ExtractionService {
+    var isAvailable: Bool { true }
+
+    private func extraction(_ path: String) -> PaymentExtraction {
+        PaymentExtraction(transactions: [
+            PaymentTransaction(date: "2026-12-24", amount: 33_000, merchant: path, category: "", items: []),
+        ])
+    }
+
+    func extract(from text: String) async throws -> PaymentExtraction { extraction("screen") }
+    func extractSharedText(_ text: String) async throws -> PaymentExtraction { extraction("text") }
+}
+
 @MainActor
 @Suite(.serialized)
 struct PendingProcessorTextPayloadTests {
@@ -218,5 +232,27 @@ struct PendingProcessorTextPayloadTests {
 
         #expect(captured.text == text)
         #expect(pending.state == .done)
+    }
+
+    @Test(arguments: [("notice.txt", "text"), ("screenshot.png", "screen")])
+    func onlySharedTextTakesTheSharedTextPath(filename: String, path: String) async throws {
+        let ctx = ModelContext(try makeContainer())
+        let inbox = try makeInbox()
+        let notice = "출금 33,000원\n한국전력공사"
+        _ = try writeSharedText(notice, named: filename, in: inbox)
+
+        let pending = PendingImage(filename: filename)
+        ctx.insert(pending)
+        try ctx.save()
+
+        let processor = PendingProcessor(
+            inboxURL: inbox,
+            ocrService: StubOCRService(text: notice),
+            extractionService: PathNamingExtractionService(),
+            categoryLearner: CategoryLearner()
+        )
+        await processor.process(pending, in: ctx)
+
+        #expect(try ctx.fetch(FetchDescriptor<ParsedEntry>()).map(\.merchant) == [path])
     }
 }

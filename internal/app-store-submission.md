@@ -130,7 +130,7 @@ To exercise the extraction flow:
 The app also offers a Shortcuts action, "텍스트에서 지출 추가" (the "텍스트로 추가"
 tile in the Shortcuts app), which adds the payment in a given text to the
 Review tab and skips text with no payment. On iOS 27, Settings →
-"카드 알림으로 자동 추가" shows how to run it from a Shortcuts notification
+"알림으로 자동 추가" shows how to run it from a Shortcuts notification
 automation; the automation is optional and set up by the user.
 
 OCR and extraction run entirely on device (no network). Data is stored only
