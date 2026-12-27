@@ -12,6 +12,7 @@ scratch directory `$W` outside the repo.
 
 | Path | What it is |
 |---|---|
+| `RULES.md` | Why each post-processing rule exists, with what was measured. Read it before changing a rule. |
 | `build.sh <source-root> <out-dir> [ROUTED]` | Copies the extraction sources from `<source-root>/SnapLedger/Services/`, patches `isAvailable` to `true`, and builds `<out-dir>/probe` and `<out-dir>/replay` for macOS 27. `ROUTED` adds condition R. |
 | `probe/main.swift` | `probe <corpus> <out.jsonl> <runs> <conds|ocr> [ids]`. Conditions: `A` text only (the app before the image route), `B1` photo then OCR text, `B2` B1 plus one photo instruction line, `R` the app's own `extract(from:imageURL:)` (built with `ROUTED`), `X` the app's own `extract(from:)` — clamp, retry and post-processing exactly as shipped, so gates compare apps with `X`. `ocr` only writes `<corpus>/ocr/<id>.txt`. |
 | `replay/main.swift` | `replay <corpus> <in.jsonl> <out.jsonl> P0\|P1\|P2` re-applies post-processing to recorded raw output without model calls. `P0` = the post-processing compiled in; `P1`/`P2` = the tuning experiments (P2 adds the tuning-time item filter). |
