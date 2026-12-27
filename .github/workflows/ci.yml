@@ -41,13 +41,17 @@ jobs:
       - name: SwiftLint (strict)
         run: swiftlint --strict --config .swiftlint.yml
 
-      - name: Build
+      - name: Release build
+        # The test step builds Debug, so without this nothing before Xcode Cloud
+        # would catch release code that uses something inside `#if DEBUG`.
         run: |
           set -o pipefail
           xcodebuild \
             -project SnapLedger.xcodeproj \
             -scheme SnapLedger \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
             build \
             | xcbeautify --renderer github-actions
 

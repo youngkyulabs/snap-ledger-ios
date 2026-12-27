@@ -12,7 +12,7 @@
 
 1. iOS 공유 시트에서 찰칵가계부 선택 — 이미지뿐 아니라 문자·메신저의 결제 알림 **텍스트**도 그대로 공유 가능 (또는 Shortcuts/Siri로 "이미지에서 지출 추가"·"텍스트에서 지출 추가", iOS 27에서는 카드·은행 앱 알림 자동화로 텍스트 동작을 자동 실행)
 2. 이미지 또는 공유한 텍스트가 App Group inbox에 큐잉되고 찰칵가계부 앱이 백그라운드에서 처리
-3. **VisionKit OCR**로 한·영 텍스트 추출 (이미지만 — 공유된 텍스트는 OCR을 건너뜀)
+3. **Vision OCR**로 한·영 텍스트 추출 (이미지만 — 공유된 텍스트는 OCR을 건너뜀)
 4. **Apple Foundation Models**로 결제일·금액·가맹점·카테고리를 정형 추출
 5. 검토 탭에서 사용자가 확인·수정 후 저장
 6. 데이터는 iCloud(CloudKit)에 저장돼 기기 간 자동 동기화. 저장 폴더를 지정하면 월별 CSV(`expenses-YYYY-MM.csv`)로도 자동 내보내기(백업)
@@ -81,7 +81,7 @@ Xcode에서 **SnapLedger**, **SnapLedgerTests**, **SnapLedgerUITests**, **SnapLe
 ## 기술 스택
 
 - Swift 6, SwiftUI, SwiftData + CloudKit (가계부·예산·정산 데이터는 CloudKit private DB가 진실원, 기기 간 자동 동기화. 인텐트 공유용 로컬 모델은 App Group 컨테이너)
-- VisionKit (OCR)
+- Vision (OCR)
 - Foundation Models (`@Generable` 정형 추출)
 - AppIntents (Shortcuts/Siri 노출)
 - UserNotifications (야간 알림)
@@ -90,5 +90,5 @@ Xcode에서 **SnapLedger**, **SnapLedgerTests**, **SnapLedgerUITests**, **SnapLe
 
 ## CI / CD
 
-- **CI**: GitHub Actions — 모든 push·PR마다 lint + build + test
+- **CI**: GitHub Actions — PR과 `main` push마다 lint + Release 빌드 + test
 - **CD**: Xcode Cloud — `main` push에 빌드에 영향이 있는 코드가 변경되면 자동으로 TestFlight 업로드 (문서만 바뀌면 스킵, 수동 실행도 가능)
