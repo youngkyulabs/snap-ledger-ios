@@ -17,9 +17,12 @@ struct SettingsView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var settingsList: [AppSettings]
     @State private var showingPicker = false
     @State private var folderError: String?
+    /// Stays false until the account is known, so the notice never flashes.
+    @State private var isSyncOff = false
     @State private var showingMailComposer = false
     @State private var feedbackFallbackShown = false
     @State private var notificationPermissionDeniedAlert = false
@@ -74,7 +77,7 @@ struct SettingsView: View {
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
             .navigationTitle("설정")
-            .messageAlert("폴더 변경 실패", message: $folderError)
+            .messageAlert("저장 폴더", message: $folderError)
             .alert("메일 앱 열기 실패", isPresented: $feedbackFallbackShown) {
                 Button("확인", role: .cancel) { }
             }
@@ -91,6 +94,11 @@ struct SettingsView: View {
                 Text(sampleDataAlert ?? "")
             }
             #endif
+        }
+        // Changing the account means leaving the app, so each return checks again.
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            isSyncOff = ICloudAccount.isSyncOff(await ICloudAccount.status())
         }
         .sheet(isPresented: $showingPicker) {
             FolderPicker(onPick: handlePickedFolder)
@@ -139,7 +147,9 @@ struct SettingsView: View {
         } header: {
             Text("저장 폴더")
         } footer: {
-            Text("앱 데이터는 iCloud로 자동 동기화돼요. 원하는 폴더에 월별 CSV로도 백업할 수 있어요.")
+            Text(isSyncOff
+                ? "지금은 iCloud와 동기화되지 않아요. 설정에서 iCloud 로그인과 이 앱의 iCloud 사용을 확인해 주세요. 원하는 폴더에 월별 CSV로도 백업할 수 있어요."
+                : "앱 데이터는 iCloud로 자동 동기화돼요. 원하는 폴더에 월별 CSV로도 백업할 수 있어요.")
         }
     }
 
@@ -282,14 +292,7 @@ struct SettingsView: View {
 
     private func handlePickedFolder(_ url: URL) {
         guard let settings else { return }
-        do {
-            try FolderBookmarkHelper.apply(url: url, to: settings, context: modelContext)
-            folderError = nil
-            // Backfill existing data to newly selected folder.
-            try? SyncCoordinator().exportAll(in: modelContext, pruneStale: false)
-        } catch {
-            folderError = "폴더를 등록하지 못했어요: \(error.localizedDescription)"
-        }
+        folderError = SyncCoordinator().changeFolder(to: url, settings: settings, in: modelContext)
     }
 
     #if DEBUG
