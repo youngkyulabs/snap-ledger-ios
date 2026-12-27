@@ -19,20 +19,9 @@ struct HistoryView: View {
         EntrySearch.filter(entries, query: searchText)
     }
 
-    private var allMonths: [HistoryGrouping.MonthGroup] {
-        HistoryGrouping.group(entries: filteredEntries)
-    }
-
-    private var displayedMonths: [HistoryGrouping.MonthGroup] {
-        // Bypass pagination during active search to display all matches.
-        isSearching ? allMonths : Array(allMonths.prefix(monthsBack + 1))
-    }
-
-    private var hasMore: Bool {
-        !isSearching && displayedMonths.count < allMonths.count
-    }
-
     var body: some View {
+        // Group once per render.
+        let allMonths = HistoryGrouping.group(entries: filteredEntries)
         NavigationStack {
             Group {
                 if entries.isEmpty {
@@ -44,7 +33,7 @@ struct HistoryView: View {
                 } else if allMonths.isEmpty {
                     ContentUnavailableView.search(text: searchText)
                 } else {
-                    historyList
+                    historyList(allMonths)
                 }
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: allMonths.isEmpty)
@@ -70,8 +59,10 @@ struct HistoryView: View {
         }
     }
 
-    private var historyList: some View {
-        List {
+    private func historyList(_ allMonths: [HistoryGrouping.MonthGroup]) -> some View {
+        // Search shows every match, so paging applies only without it.
+        let displayedMonths = isSearching ? allMonths : Array(allMonths.prefix(monthsBack + 1))
+        return List {
             ForEach(displayedMonths) { month in
                 MonthSections(
                     month: month,
@@ -82,7 +73,7 @@ struct HistoryView: View {
                 )
             }
 
-            footerSection
+            footerSection(hasMore: displayedMonths.count < allMonths.count)
         }
         .contentMargins(.bottom, 24, for: .scrollContent)
         // Sheet at parent level avoids accidental dismissal during query updates.
@@ -99,7 +90,7 @@ struct HistoryView: View {
     }
 
     @ViewBuilder
-    private var footerSection: some View {
+    private func footerSection(hasMore: Bool) -> some View {
         if isSearching {
             // Hide pagination footer during active search.
             EmptyView()
@@ -140,7 +131,7 @@ struct HistoryView: View {
     }
 
     private func loadMoreIfNeeded() {
-        guard hasMore, !isLoadingMore else { return }
+        guard !isLoadingMore else { return }
         Task {
             isLoadingMore = true
             // Brief delay provides visible feedback before appending next month.
